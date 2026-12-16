@@ -4,12 +4,15 @@ Un juego original de criaturas y combates por turnos para jugar en el navegador.
 
 ## Jugar
 
-1. Descarga o clona este repositorio.
-2. Abre `index.html` en un navegador moderno.
-3. Elige una criatura y pulsa **Luchar**.
-4. Ataca para cargar energía, usa una habilidad especial o gasta una poción.
+1. Descarga el repositorio completo con **Code → Download ZIP** o clónalo con Git.
+2. Si descargaste el ZIP, extrae la carpeta completa.
+3. Abre `index.html` desde esa carpeta en un navegador moderno. `style.css` y `game.js` deben permanecer junto a `index.html`.
+4. Elige una criatura y pulsa **Luchar**.
+5. Ataca para cargar energía, usa una habilidad especial o gasta una poción.
 
 No necesita instalar dependencias ni iniciar un servidor.
+
+> Si ves la página sin diseño, abriste el HTML sin sus archivos auxiliares. No abras la vista `blob` de GitHub: descarga y extrae el repositorio completo antes de abrir `index.html`.
 
 ## Reglas
 
