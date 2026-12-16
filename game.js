@@ -45,6 +45,7 @@ const state = {
   guarding: false,
   enemyIntent: "attack",
   pendingChoice: null,
+  puzzleSequence: [],
   phase: initialCampaign.complete ? "victory" : initialCampaign.started ? "explore" : "camp",
   busy: false,
   sound: false,
@@ -98,6 +99,36 @@ function renderRoster() {
 function setToast(message) { $("battle-toast").textContent = message; }
 
 function renderChoicePanel() {
+  if (state.pendingChoice === "shrine-puzzle") {
+    $("choice-place").textContent = "SANTUARIO DE LA MAREA";
+    $("choice-title").textContent = "Resuelve el sello de los tres elementos";
+    $("choice-text").textContent = "La inscripción dice: el agua nutre la hoja; la hoja despierta la llama; la ceniza vuelve al agua. Toca los símbolos en ese orden.";
+    $("choice-progress").hidden = false;
+    const marks = { AGUA: "💧", NATURALEZA: "🌿", FUEGO: "🔥" };
+    const sequence = state.puzzleSequence.map(type => marks[type]).join("  ");
+    $("choice-progress").textContent = sequence ? `SELLO: ${sequence}  ·  ${state.puzzleSequence.length} / 3` : "SELLO: —  ·  0 / 3";
+    const options = $("choice-options");
+    options.classList.add("glyph-grid");
+    options.innerHTML = "";
+    [["AGUA", "Agua"], ["NATURALEZA", "Hoja"], ["FUEGO", "Llama"]].forEach(([type, name]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice-option glyph-option";
+      button.setAttribute("aria-label", name);
+      const icon = document.createElement("span");
+      icon.className = "glyph-mark";
+      icon.textContent = marks[type];
+      const label = document.createElement("strong");
+      label.textContent = name;
+      button.append(icon, label);
+      button.addEventListener("click", () => tapGlyph(type));
+      options.appendChild(button);
+    });
+    return;
+  }
+
+  $("choice-progress").hidden = true;
+  $("choice-options").classList.remove("glyph-grid");
   const choices = {
     forest: {
       place: "SENDERO DE LOS SUSURROS",
@@ -162,8 +193,31 @@ function chooseStoryPath(choiceId) {
   }
   state.xp += 15;
   state.pendingChoice = null;
+  state.puzzleSequence = [];
   saveProgress();
   renderProgress();
+  renderJourney();
+}
+
+function tapGlyph(type) {
+  if (state.phase !== "explore" || state.pendingChoice !== "shrine-puzzle") return;
+  const solution = ["AGUA", "NATURALEZA", "FUEGO"];
+  const expected = solution[state.puzzleSequence.length];
+  if (type !== expected) {
+    state.puzzleSequence = [];
+    setToast("El sello vibra y se reinicia. Lee la inscripción e inténtalo otra vez.");
+    renderChoicePanel();
+    return;
+  }
+  state.puzzleSequence.push(type);
+  if (state.puzzleSequence.length === solution.length) {
+    state.pendingChoice = "shrine";
+    state.puzzleSequence = [];
+    appendLog("Resuelves el sello de los tres elementos. Nara te ofrece una recompensa.", "good");
+    setToast("¡El sello de la marea se ha abierto!");
+  } else {
+    setToast("El símbolo encaja. Continúa la secuencia.");
+  }
   renderJourney();
 }
 
@@ -275,6 +329,7 @@ function beginAdventure() {
   if (!state.selected || state.phase !== "camp") return;
   state.campaign = { ...blankCampaign(), started: true, selectedId: state.selected.id };
   state.pendingChoice = null;
+  state.puzzleSequence = [];
   state.phase = "explore";
   saveProgress();
   renderJourney();
@@ -289,7 +344,8 @@ function explorePlace(place) {
     renderJourney();
     return;
   } else if (place === "shrine" && !state.campaign.shrine) {
-    state.pendingChoice = "shrine";
+    state.pendingChoice = "shrine-puzzle";
+    state.puzzleSequence = [];
     renderJourney();
     return;
   } else if (place === "ruins" && state.campaign.forest && state.campaign.shrine) {
@@ -432,6 +488,7 @@ function restartAdventure() {
   if (state.busy) return;
   state.campaign = blankCampaign();
   state.pendingChoice = null;
+  state.puzzleSequence = [];
   state.player = null;
   state.enemy = null;
   state.phase = "camp";
@@ -485,7 +542,7 @@ $("next-button").addEventListener("click", restartAdventure);
 $("forest-button").addEventListener("click", () => explorePlace("forest"));
 $("shrine-button").addEventListener("click", () => explorePlace("shrine"));
 $("ruins-button").addEventListener("click", () => explorePlace("ruins"));
-$("choice-back").addEventListener("click", () => { state.pendingChoice = null; renderJourney(); });
+$("choice-back").addEventListener("click", () => { state.pendingChoice = null; state.puzzleSequence = []; renderJourney(); });
 $("attack-button").addEventListener("click", () => playerAttack(false));
 $("skill-button").addEventListener("click", () => playerAttack(true));
 $("heal-button").addEventListener("click", usePotion);
