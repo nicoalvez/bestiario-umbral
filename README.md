@@ -1,38 +1,40 @@
-# Bestiario Umbral
+# Crónicas del Umbral
 
-Un juego original de criaturas y combates por turnos para jugar en el navegador. Este proyecto está pensado para aprender HTML, CSS y JavaScript con algo interactivo.
+Una aventura original de rol por turnos que corre en el navegador. Explora el bosque, forma un vínculo con un espíritu y protege el faro de una grieta antigua. Hecho con HTML, CSS y JavaScript para aprender creando un juego.
 
 ## Jugar
 
 1. Descarga el repositorio completo con **Code → Download ZIP** o clónalo con Git.
 2. Si descargaste el ZIP, extrae la carpeta completa.
-3. Abre `index.html` desde esa carpeta en un navegador moderno. `style.css` y `game.js` deben permanecer junto a `index.html`.
-4. Elige una criatura y pulsa **Luchar**.
-5. Ataca para cargar energía, usa una habilidad especial o gasta una poción.
+3. Abre `index.html` desde esa carpeta. `style.css` y `game.js` deben permanecer junto a `index.html`.
+4. Elige un espíritu y pulsa **Partir**.
+5. Explora el Sendero de los Susurros y el Santuario de la Marea para reunir los sellos.
+6. Entra en las Ruinas del Umbral y derrota a Nácar.
 
 No necesita instalar dependencias ni iniciar un servidor.
 
 > Si ves la página sin diseño, abriste el HTML sin sus archivos auxiliares. No abras la vista `blob` de GitHub: descarga y extrae el repositorio completo antes de abrir `index.html`.
 
-## Reglas
+## Sistema de juego
 
-- Fuego tiene ventaja sobre Naturaleza; Naturaleza sobre Agua; Agua sobre Fuego.
-- Un ataque básico genera energía. Con 2 puntos puedes usar la habilidad especial.
-- Ganas experiencia y victorias al derrotar a un rival. El avance se guarda en el navegador.
-- Puedes activar efectos de sonido desde el botón de la arena.
+- Explorar lugares completa objetivos y revela el camino al jefe.
+- Brasa, Musgo y Nube son espíritus aliados originales con estadísticas y habilidades distintas.
+- En combate, elige entre atacar, usar una habilidad, gastar una poción o protegerte.
+- Fuego vence a Naturaleza; Naturaleza vence a Agua; Agua vence a Fuego.
+- Ganas experiencia y subes de nivel. Las victorias y el avance del capítulo se guardan en el navegador.
 
 ## Cómo está construido
 
-- `index.html` contiene la estructura y los controles del juego.
-- `style.css` define el aspecto, los colores, las animaciones y el diseño adaptable.
-- `game.js` guarda las criaturas, las reglas de combate y el progreso.
+- `index.html` contiene la historia, el mapa y los controles.
+- `style.css` define la presentación, las animaciones y el diseño adaptable.
+- `game.js` contiene los espíritus, el estado de la aventura y las reglas de combate.
 
 ### Ideas para aprender modificándolo
 
-1. Agrega una criatura al arreglo `creatures` en `game.js`.
-2. Ajusta el daño en la función `damageAmount`.
-3. Crea una nueva habilidad cambiando `skill`, `skillPower` o las reglas de `playerAttack`.
-4. Cambia la presentación en `style.css` y vuelve a abrir la página.
+1. Agrega un espíritu al arreglo `creatures` en `game.js`.
+2. Añade un lugar o un objetivo en `index.html` y conéctalo a `explorePlace`.
+3. Ajusta las ventajas de tipo en `typeBeats` o el daño en `damageAmount`.
+4. Cambia la presentación en `style.css`.
 
 ## Licencia
 
