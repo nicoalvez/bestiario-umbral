@@ -12,7 +12,7 @@ const SAVE_KEY = "bestiario-umbral-rpg-save";
 const $ = id => document.getElementById(id);
 
 function blankCampaign() {
-  return { started: false, forest: false, shrine: false, complete: false, selectedId: null };
+  return { started: false, forest: false, shrine: false, complete: false, selectedId: null, forestChoice: null, shrineChoice: null, ecoBlessing: false, startingEnergy: 0, bonusPotion: false, weaknessInsight: false };
 }
 
 function loadProgress() {
@@ -43,6 +43,8 @@ const state = {
   energy: 0,
   potions: 2,
   guarding: false,
+  enemyIntent: "attack",
+  pendingChoice: null,
   phase: initialCampaign.complete ? "victory" : initialCampaign.started ? "explore" : "camp",
   busy: false,
   sound: false,
@@ -95,17 +97,94 @@ function renderRoster() {
 
 function setToast(message) { $("battle-toast").textContent = message; }
 
+function renderChoicePanel() {
+  const choices = {
+    forest: {
+      place: "SENDERO DE LOS SUSURROS",
+      title: "Una voz tiembla entre las raíces",
+      text: "Un eco antiguo está atrapado bajo una raíz de ceniza. Su luz podría protegerte o darte fuerzas para el combate.",
+      options: [
+        { id: "release", title: "Liberar al eco", detail: "El eco te bendice: el primer golpe del guardián hará mucho menos daño." },
+        { id: "absorb", title: "Absorber su luz", detail: "Guardas su energía: comenzarás el combate con 1 punto para tu habilidad." }
+      ]
+    },
+    shrine: {
+      place: "SANTUARIO DE LA MAREA",
+      title: "Nara te ofrece dos caminos",
+      text: "El sello está cubierto de símbolos. Nara puede prepararte una poción o ayudarte a estudiar el patrón del guardián.",
+      options: [
+        { id: "potion", title: "Aceptar la poción", detail: "Llevarás una poción extra a las Ruinas del Umbral." },
+        { id: "insight", title: "Estudiar los símbolos", detail: "Descubres la debilidad de Nácar: tus golpes súper eficaces serán más fuertes." }
+      ]
+    }
+  }[state.pendingChoice];
+  if (!choices) return;
+  $("choice-place").textContent = choices.place;
+  $("choice-title").textContent = choices.title;
+  $("choice-text").textContent = choices.text;
+  const options = $("choice-options");
+  options.innerHTML = "";
+  choices.options.forEach(choice => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice-option";
+    const title = document.createElement("strong");
+    const detail = document.createElement("small");
+    title.textContent = choice.title;
+    detail.textContent = choice.detail;
+    button.append(title, detail);
+    button.addEventListener("click", () => chooseStoryPath(choice.id));
+    options.appendChild(button);
+  });
+}
+
+function chooseStoryPath(choiceId) {
+  if (state.phase !== "explore" || !state.pendingChoice) return;
+  const place = state.pendingChoice;
+  if (place === "forest") {
+    state.campaign.forest = true;
+    state.campaign.forestChoice = choiceId;
+    state.campaign.ecoBlessing = choiceId === "release";
+    state.campaign.startingEnergy = choiceId === "absorb" ? 1 : 0;
+    appendLog(choiceId === "release"
+      ? "Liberas al eco del bosque. Su bendición te protegerá del primer golpe."
+      : "Absorbes la luz del eco. Empezarás el combate con energía.", "good");
+    setToast(choiceId === "release" ? "El eco te concede una bendición protectora." : "La luz del eco carga tu primera habilidad.");
+  } else {
+    state.campaign.shrine = true;
+    state.campaign.shrineChoice = choiceId;
+    state.campaign.bonusPotion = choiceId === "potion";
+    state.campaign.weaknessInsight = choiceId === "insight";
+    appendLog(choiceId === "potion"
+      ? "Aceptas la poción de Nara para el combate."
+      : "Aprendes el patrón de Nácar: los golpes eficaces harán más daño.", "good");
+    setToast(choiceId === "potion" ? "Nara añade una poción a tu bolsa." : "Has descubierto la debilidad de Nácar.");
+  }
+  state.xp += 15;
+  state.pendingChoice = null;
+  saveProgress();
+  renderProgress();
+  renderJourney();
+}
+
 function renderJourney() {
   const count = Number(state.campaign.forest) + Number(state.campaign.shrine);
   const exploring = state.phase === "explore";
-  $("story-choices").hidden = !exploring;
+  const choosing = exploring && Boolean(state.pendingChoice);
+  $("story-choices").hidden = !exploring || choosing;
+  $("choice-panel").hidden = !choosing;
+  if (choosing) renderChoicePanel();
   $("seals-count").textContent = `${count} / 2 sellos`;
   $("forest-button").disabled = !exploring || state.campaign.forest;
   $("shrine-button").disabled = !exploring || state.campaign.shrine;
   $("forest-button").classList.toggle("complete-location", state.campaign.forest);
   $("shrine-button").classList.toggle("complete-location", state.campaign.shrine);
-  $("forest-status").textContent = state.campaign.forest ? "SELLO RECUPERADO" : "POR EXPLORAR";
-  $("shrine-status").textContent = state.campaign.shrine ? "SELLO RECUPERADO" : "POR EXPLORAR";
+  $("forest-status").textContent = state.campaign.forest
+    ? state.campaign.forestChoice === "release" ? "ECO LIBERADO" : "LUZ ABSORBIDA"
+    : "POR EXPLORAR";
+  $("shrine-status").textContent = state.campaign.shrine
+    ? state.campaign.shrineChoice === "potion" ? "POCIÓN LISTA" : "PATRÓN REVELADO"
+    : "POR EXPLORAR";
   const ruinsOpen = count === 2 && exploring;
   $("ruins-button").disabled = !ruinsOpen;
   $("ruins-button").classList.toggle("locked-location", !ruinsOpen);
@@ -114,7 +193,7 @@ function renderJourney() {
   const messages = {
     camp: ["La luz del faro se apagó", "Una grieta violeta atraviesa el bosque. Nara, guardiana del faro, te pide recuperar los dos sellos que la mantenían cerrada. Antes de partir, elige el espíritu que viajará a tu lado.", "PRÓLOGO"],
     explore: count === 2
-      ? ["El camino a las ruinas se abre", "Los dos sellos vuelven a brillar. Una presencia responde desde el otro lado del bosque. Reúne a tu aliado y entra en las ruinas cuando estés listo.", "EXPLORACIÓN"]
+      ? ["El camino a las ruinas se abre", "Los dos sellos vuelven a brillar. Tus decisiones resuenan en ellos. Una presencia responde desde el otro lado del bosque; entra en las ruinas cuando estés listo.", "EXPLORACIÓN"]
       : ["Una grieta despierta en el bosque", "Nara te entrega un mapa gastado. Recupera el sello del sendero y el del santuario; juntos pueden contener la grieta.", "EXPLORACIÓN"],
     battle: ["Nácar protege la grieta", "El guardián no recuerda por qué lucha. Reduce su vitalidad, aprovecha las ventajas de tipo y protégete cuando prepare su golpe.", "COMBATE DE JEFE"],
     defeat: ["La grieta sigue abierta", "Tu aliado necesita un respiro. Puedes cambiar de espíritu y volver a intentar el combate; los sellos que encontraste seguirán contigo.", "REINTENTO"],
@@ -195,6 +274,7 @@ function updateActions() {
 function beginAdventure() {
   if (!state.selected || state.phase !== "camp") return;
   state.campaign = { ...blankCampaign(), started: true, selectedId: state.selected.id };
+  state.pendingChoice = null;
   state.phase = "explore";
   saveProgress();
   renderJourney();
@@ -205,16 +285,13 @@ function beginAdventure() {
 function explorePlace(place) {
   if (state.phase !== "explore") return;
   if (place === "forest" && !state.campaign.forest) {
-    state.campaign.forest = true;
-    state.xp += 15;
-    appendLog("Entre las raíces encuentras el primer sello. +15 XP.", "good");
-    setToast("El bosque te entrega el primer sello.");
+    state.pendingChoice = "forest";
+    renderJourney();
+    return;
   } else if (place === "shrine" && !state.campaign.shrine) {
-    state.campaign.shrine = true;
-    state.campaign.bonusPotion = true;
-    state.xp += 15;
-    appendLog("Nara despierta el sello de la marea y te da una poción extra. +15 XP.", "good");
-    setToast("El santuario te entrega el segundo sello.");
+    state.pendingChoice = "shrine";
+    renderJourney();
+    return;
   } else if (place === "ruins" && state.campaign.forest && state.campaign.shrine) {
     startBossBattle();
     return;
@@ -228,15 +305,16 @@ function startBossBattle() {
   if (!state.selected || !state.campaign.forest || !state.campaign.shrine || state.busy) return;
   state.player = freshCreature(state.selected);
   state.enemy = freshBoss();
-  state.energy = 0;
+  state.energy = Number(state.campaign.startingEnergy) || 0;
   state.potions = 2 + Number(Boolean(state.campaign.bonusPotion));
   state.guarding = false;
+  state.enemyIntent = "attack";
   state.phase = "battle";
-  $("battle-log").innerHTML = "";
   appendLog("Nácar emerge de la grieta y bloquea el paso.");
   appendLog(`${state.selected.name} se prepara para proteger el faro.`, "good");
   renderFighter("player", state.player);
   renderFighter("enemy", state.enemy);
+  $("enemy-intent").textContent = "BUSCA ABERTURA";
   renderJourney();
   updateActions();
   setToast("¡El guardián despierta! Elige tu primer movimiento.");
@@ -247,7 +325,8 @@ function damageAmount(attacker, defender, power) {
   const weak = typeBeats[defender.type] === attacker.type;
   const multiplier = strong ? 1.5 : weak ? 0.75 : 1;
   const base = Math.max(5, power - defender.defense * 0.45 + Math.floor(Math.random() * 5));
-  return { damage: Math.round(base * multiplier), strong, weak };
+  const insight = attacker === state.player && strong && state.campaign.weaknessInsight;
+  return { damage: Math.round(base * multiplier * (insight ? 1.25 : 1)), strong, weak, insight };
 }
 
 function strike(attacker, defender, side, skill = false) {
@@ -257,6 +336,11 @@ function strike(attacker, defender, side, skill = false) {
     result.damage = Math.max(1, Math.floor(result.damage * 0.4));
     state.guarding = false;
     result.guarded = true;
+  } else if (side === "enemy" && state.campaign.ecoBlessing) {
+    result.damage = Math.max(1, Math.floor(result.damage * 0.25));
+    state.campaign.ecoBlessing = false;
+    result.blessed = true;
+    saveProgress();
   }
   defender.hp = Math.max(0, defender.hp - result.damage);
   renderFighter(side === "player" ? "enemy" : "player", defender);
@@ -265,10 +349,10 @@ function strike(attacker, defender, side, skill = false) {
   void targetArt.offsetWidth;
   targetArt.classList.add("hit-flash", "shake");
   const move = skill ? attacker.skill : "ataque básico";
-  const note = result.guarded ? " Tu protección amortigua el golpe." : result.strong ? " ¡Es muy eficaz!" : result.weak ? " No fue muy eficaz…" : "";
-  appendLog(`${attacker.name} usa ${move}: ${result.damage} de daño.${note}`, result.guarded || result.strong ? "good" : "damage");
+  const note = result.guarded ? " Tu protección amortigua el golpe." : result.blessed ? " El eco desvía parte del golpe." : result.insight ? " Tu conocimiento aumenta el daño." : result.strong ? " ¡Es muy eficaz!" : result.weak ? " No fue muy eficaz…" : "";
+  appendLog(`${attacker.name} usa ${move}: ${result.damage} de daño.${note}`, result.guarded || result.blessed || result.strong ? "good" : "damage");
   soundEffect(result.strong ? 660 : 380);
-  setToast(result.guarded ? `Protección: solo recibes ${result.damage} de daño.` : result.strong ? "¡Golpe súper eficaz!" : result.weak ? "Ese tipo de ataque no es muy eficaz…" : `${attacker.name} inflige ${result.damage} de daño.`);
+  setToast(result.guarded || result.blessed ? `Defensa: solo recibes ${result.damage} de daño.` : result.insight ? "¡Tu conocimiento potencia el golpe!" : result.strong ? "¡Golpe súper eficaz!" : result.weak ? "Ese tipo de ataque no es muy eficaz…" : `${attacker.name} inflige ${result.damage} de daño.`);
 }
 
 function playerAttack(skill = false) {
@@ -308,16 +392,25 @@ function useGuard() {
 
 function enemyTurn() {
   if (state.phase !== "battle" || !state.enemy || !state.player) { state.busy = false; return; }
-  const usesSkill = Math.random() < 0.4;
+  const usesSkill = state.enemyIntent === "skill";
   strike(state.enemy, state.player, "enemy", usesSkill);
   if (state.player.hp <= 0) { finishBattle(false); return; }
   state.busy = false;
+  state.enemyIntent = Math.random() < 0.42 ? "skill" : "attack";
+  $("enemy-intent").textContent = state.enemyIntent === "skill" ? "CARGA HABILIDAD" : "BUSCA ABERTURA";
+  if (state.enemyIntent === "skill") {
+    appendLog("Nácar reúne espinas. Protegerse puede reducir el próximo golpe.", "damage");
+    setToast("Nácar prepara Lanza de espinas. ¡Protégete en el próximo turno!");
+  } else {
+    setToast("Nácar busca una abertura. Decide tu próximo movimiento.");
+  }
   updateActions();
 }
 
 function finishBattle(won) {
   state.busy = false;
   state.phase = won ? "victory" : "defeat";
+  $("enemy-intent").textContent = won ? "DERROTADO" : "COMBATE CERRADO";
   if (won) {
     state.wins++;
     state.xp += 80;
@@ -338,15 +431,24 @@ function finishBattle(won) {
 function restartAdventure() {
   if (state.busy) return;
   state.campaign = blankCampaign();
+  state.pendingChoice = null;
   state.player = null;
   state.enemy = null;
   state.phase = "camp";
   state.energy = 0;
   state.potions = 2;
   state.guarding = false;
+  state.enemyIntent = "attack";
   $("player-name").textContent = state.selected?.name || "Elige un espíritu";
+  $("player-type").textContent = state.selected ? `${typeIcons[state.selected.type]} ${state.selected.type}` : "—";
+  $("player-art").textContent = state.selected?.emoji || "?";
+  $("player-art").dataset.type = state.selected?.type || "AGUA";
   $("player-hp").textContent = "— / —";
   $("enemy-name").textContent = "—";
+  $("enemy-type").textContent = "—";
+  $("enemy-intent").textContent = "—";
+  $("enemy-art").textContent = "?";
+  $("enemy-art").dataset.type = "NATURALEZA";
   $("enemy-hp").textContent = "— / —";
   $("player-health-fill").style.width = "100%";
   $("enemy-health-fill").style.width = "100%";
@@ -383,6 +485,7 @@ $("next-button").addEventListener("click", restartAdventure);
 $("forest-button").addEventListener("click", () => explorePlace("forest"));
 $("shrine-button").addEventListener("click", () => explorePlace("shrine"));
 $("ruins-button").addEventListener("click", () => explorePlace("ruins"));
+$("choice-back").addEventListener("click", () => { state.pendingChoice = null; renderJourney(); });
 $("attack-button").addEventListener("click", () => playerAttack(false));
 $("skill-button").addEventListener("click", () => playerAttack(true));
 $("heal-button").addEventListener("click", usePotion);
