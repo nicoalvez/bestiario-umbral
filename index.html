@@ -44,6 +44,13 @@
             <span class="location-icon ruins-icon" aria-hidden="true">▧</span><span class="location-status" id="ruins-status">BLOQUEADO</span><strong>Ruinas del Umbral</strong><small>Abre el camino al guardián.</small><span class="location-arrow">↗</span>
           </button>
         </div>
+        <section class="choice-panel" id="choice-panel" aria-labelledby="choice-title" hidden>
+          <p class="eyebrow" id="choice-place">DECISIÓN DE VIAJE</p>
+          <h3 id="choice-title">¿Qué harás?</h3>
+          <p class="choice-intro" id="choice-text"></p>
+          <div class="choice-options" id="choice-options"></div>
+          <button class="text-button choice-back" id="choice-back" type="button">← Volver al mapa</button>
+        </section>
       </section>
 
       <section class="arena-card" aria-label="Combate por turnos">
@@ -51,7 +58,7 @@
         <div class="battlefield" id="battlefield">
           <div class="battle-glow"></div>
           <div class="combatant enemy-combatant" id="enemy-side" aria-live="polite">
-            <div class="combatant-info"><div><span class="combatant-label">GUARDIÁN</span><h2 id="enemy-name">—</h2><span class="type-badge" id="enemy-type">—</span></div><span class="level-badge" id="enemy-level">Nv. 1</span></div>
+            <div class="combatant-info"><div><span class="combatant-label">GUARDIÁN</span><h2 id="enemy-name">—</h2><span class="type-badge" id="enemy-type">—</span></div><span class="enemy-badges"><span class="level-badge" id="enemy-level">Nv. 1</span><span class="intent-badge" id="enemy-intent">—</span></span></div>
             <div class="health-track"><div class="health-fill" id="enemy-health-fill"></div></div><div class="health-caption"><span>VITALIDAD</span><span id="enemy-hp">— / —</span></div>
             <div class="creature-art enemy-art" id="enemy-art" aria-hidden="true">?</div>
           </div>
