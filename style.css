@@ -38,3 +38,23 @@
 .creature-card:disabled{cursor:default}
 
 
+.choice-panel{margin-top:11px;padding:13px;border:1px solid #e5bb7230;border-radius:8px;background:linear-gradient(120deg,#e5bb720a,#ad92f008)}
+.choice-panel>.eyebrow{margin-bottom:5px;color:var(--gold);font-size:8px}
+.choice-panel h3{margin:0;font:600 14px var(--display)}
+.choice-intro{margin:5px 0 10px;color:#aeb2c0;font-size:10px;line-height:1.5}
+.choice-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice-option{padding:10px 11px;border:1px solid var(--line);border-radius:7px;background:#ffffff04;color:var(--text);text-align:left;cursor:pointer;font-family:var(--sans);transition:background .18s,border-color .18s,transform .18s}
+.choice-option:hover{transform:translateY(-2px);border-color:#b5955a;background:#e5bb720c}
+.choice-option strong,.choice-option small{display:block}
+.choice-option strong{font:600 10px var(--display)}
+.choice-option small{margin-top:4px;color:var(--muted);font-size:9px;line-height:1.45}
+.choice-back{margin-top:10px;padding:0}
+.choice-option:focus-visible,.choice-back:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:520px){.choice-options{grid-template-columns:1fr}}
+
+
+.enemy-badges{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-top:12px}
+.enemy-badges .level-badge{margin:0}
+.intent-badge{padding:4px 6px;border:1px solid #e5bb7230;border-radius:4px;background:#e5bb7209;color:#d6ba82;font:8px var(--mono);letter-spacing:.04em;white-space:nowrap}
+
+
