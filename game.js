@@ -5,14 +5,17 @@ const creatures = [
   { id: "nube", name: "Nube", type: "AGUA", emoji: "🦦", title: "Nutria de marea", maxHp: 102, attack: 16, defense: 9, skill: "Marea lunar", skillPower: 29, note: "Versátil y astuta" }
 ];
 
-const bossBase = { name: "Nácar", epithet: "Guardián de la grieta", type: "NATURALEZA", emoji: "🦌", hp: 128, attack: 16, defense: 10, skill: "Lanza de espinas", skillPower: 25 };
+const bosses = {
+  1: { name: "Nácar", epithet: "Guardián de la grieta", type: "NATURALEZA", emoji: "🦌", hp: 128, attack: 16, defense: 10, skill: "Lanza de espinas", skillPower: 25 },
+  2: { name: "Veyra", epithet: "Voz de la cantera", type: "AGUA", emoji: "🦇", hp: 148, attack: 17, defense: 11, skill: "Lluvia de cristal", skillPower: 28 }
+};
 const typeBeats = { FUEGO: "NATURALEZA", NATURALEZA: "AGUA", AGUA: "FUEGO" };
 const typeIcons = { FUEGO: "🔥", NATURALEZA: "🌿", AGUA: "💧" };
 const SAVE_KEY = "bestiario-umbral-rpg-save";
 const $ = id => document.getElementById(id);
 
 function blankCampaign() {
-  return { started: false, forest: false, shrine: false, complete: false, selectedId: null, forestChoice: null, shrineChoice: null, ecoBlessing: false, startingEnergy: 0, bonusPotion: false, weaknessInsight: false };
+  return { started: false, chapter: 1, chapterReady: false, forest: false, shrine: false, complete: false, selectedId: null, forestChoice: null, shrineChoice: null, ecoBlessing: false, startingEnergy: 0, bonusPotion: false, weaknessInsight: false };
 }
 
 function loadProgress() {
@@ -21,10 +24,18 @@ function loadProgress() {
     // Lee también el guardado del prototipo anterior para no perder sus victorias.
     const old = JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || JSON.parse(localStorage.getItem("bestiario-umbral-save") || "null");
     if (!old) return defaults;
+    const campaign = { ...blankCampaign(), ...(old.campaign || {}) };
+    // Un guardado terminado del capítulo original desbloquea el capítulo II nuevo.
+    if (old.campaign?.complete && !Object.prototype.hasOwnProperty.call(old.campaign, "chapter")) {
+      campaign.complete = false;
+      campaign.chapter = 1;
+      campaign.chapterReady = true;
+      campaign.started = true;
+    }
     return {
       wins: Math.max(0, Number(old.wins) || 0),
       xp: Math.max(0, Number(old.xp) || 0),
-      campaign: { ...blankCampaign(), ...(old.campaign || {}) }
+      campaign
     };
   } catch {
     return defaults;
@@ -46,7 +57,7 @@ const state = {
   enemyIntent: "attack",
   pendingChoice: null,
   puzzleSequence: [],
-  phase: initialCampaign.complete ? "victory" : initialCampaign.started ? "explore" : "camp",
+  phase: initialCampaign.complete ? "victory" : initialCampaign.chapterReady ? "interlude" : initialCampaign.started ? "explore" : "camp",
   busy: false,
   sound: false,
   audio: null
@@ -69,7 +80,7 @@ function renderProgress() {
 function renderRoster() {
   const roster = $("creature-list");
   roster.innerHTML = "";
-  const canChoose = ["camp", "defeat", "victory"].includes(state.phase);
+  const canChoose = ["camp", "defeat", "interlude", "victory"].includes(state.phase);
   creatures.forEach(creature => {
     const button = document.createElement("button");
     button.type = "button";
@@ -99,10 +110,14 @@ function renderRoster() {
 function setToast(message) { $("battle-toast").textContent = message; }
 
 function renderChoicePanel() {
+  const chapterTwo = state.campaign.chapter === 2;
   if (state.pendingChoice === "shrine-puzzle") {
-    $("choice-place").textContent = "SANTUARIO DE LA MAREA";
-    $("choice-title").textContent = "Resuelve el sello de los tres elementos";
-    $("choice-text").textContent = "La inscripción dice: el agua nutre la hoja; la hoja despierta la llama; la ceniza vuelve al agua. Toca los símbolos en ese orden.";
+    const puzzle = chapterTwo
+      ? { place: "TORRE DEL VIENTO", clue: "La inscripción dice: la llama levanta el vapor; el agua alimenta la raíz; la raíz guarda la llama.", sequence: ["FUEGO", "AGUA", "NATURALEZA"] }
+      : { place: "SANTUARIO DE LA MAREA", clue: "La inscripción dice: el agua nutre la hoja; la hoja despierta la llama; la ceniza vuelve al agua.", sequence: ["AGUA", "NATURALEZA", "FUEGO"] };
+    $("choice-place").textContent = puzzle.place;
+    $("choice-title").textContent = chapterTwo ? "Despierta el sello del viento" : "Resuelve el sello de los tres elementos";
+    $("choice-text").textContent = `${puzzle.clue} Toca los símbolos en ese orden.`;
     $("choice-progress").hidden = false;
     const marks = { AGUA: "💧", NATURALEZA: "🌿", FUEGO: "🔥" };
     const sequence = state.puzzleSequence.map(type => marks[type]).join("  ");
@@ -129,23 +144,26 @@ function renderChoicePanel() {
 
   $("choice-progress").hidden = true;
   $("choice-options").classList.remove("glyph-grid");
+  const forestPlace = chapterTwo ? "CANTERA DE CRISTAL" : "SENDERO DE LOS SUSURROS";
+  const shrinePlace = chapterTwo ? "TORRE DEL VIENTO" : "SANTUARIO DE LA MAREA";
+  const guardian = bosses[state.campaign.chapter].name;
   const choices = {
     forest: {
-      place: "SENDERO DE LOS SUSURROS",
-      title: "Una voz tiembla entre las raíces",
-      text: "Un eco antiguo está atrapado bajo una raíz de ceniza. Su luz podría protegerte o darte fuerzas para el combate.",
+      place: forestPlace,
+      title: chapterTwo ? "Una luz parpadea en el cristal" : "Una voz tiembla entre las raíces",
+      text: chapterTwo ? "Un eco quedó atrapado dentro de una geoda. Su luz podría protegerte o darte fuerzas para el combate." : "Un eco antiguo está atrapado bajo una raíz de ceniza. Su luz podría protegerte o darte fuerzas para el combate.",
       options: [
         { id: "release", title: "Liberar al eco", detail: "El eco te bendice: el primer golpe del guardián hará mucho menos daño." },
         { id: "absorb", title: "Absorber su luz", detail: "Guardas su energía: comenzarás el combate con 1 punto para tu habilidad." }
       ]
     },
     shrine: {
-      place: "SANTUARIO DE LA MAREA",
-      title: "Nara te ofrece dos caminos",
-      text: "El sello está cubierto de símbolos. Nara puede prepararte una poción o ayudarte a estudiar el patrón del guardián.",
+      place: shrinePlace,
+      title: chapterTwo ? "Nara te ofrece dos caminos" : "Nara te ofrece dos caminos",
+      text: chapterTwo ? "El viento ha vuelto a la torre. Nara puede prepararte una poción o ayudarte a estudiar el patrón de Veyra." : "El sello está cubierto de símbolos. Nara puede prepararte una poción o ayudarte a estudiar el patrón del guardián.",
       options: [
-        { id: "potion", title: "Aceptar la poción", detail: "Llevarás una poción extra a las Ruinas del Umbral." },
-        { id: "insight", title: "Estudiar los símbolos", detail: "Descubres la debilidad de Nácar: tus golpes súper eficaces serán más fuertes." }
+        { id: "potion", title: "Aceptar la poción", detail: `Llevarás una poción extra a ${chapterTwo ? "la Cámara del Eclipse" : "las Ruinas del Umbral"}.` },
+        { id: "insight", title: "Estudiar los símbolos", detail: `Descubres la debilidad de ${guardian}: tus golpes súper eficaces serán más fuertes.` }
       ]
     }
   }[state.pendingChoice];
@@ -182,14 +200,15 @@ function chooseStoryPath(choiceId) {
       : "Absorbes la luz del eco. Empezarás el combate con energía.", "good");
     setToast(choiceId === "release" ? "El eco te concede una bendición protectora." : "La luz del eco carga tu primera habilidad.");
   } else {
+    const guardian = bosses[state.campaign.chapter].name;
     state.campaign.shrine = true;
     state.campaign.shrineChoice = choiceId;
     state.campaign.bonusPotion = choiceId === "potion";
     state.campaign.weaknessInsight = choiceId === "insight";
     appendLog(choiceId === "potion"
       ? "Aceptas la poción de Nara para el combate."
-      : "Aprendes el patrón de Nácar: los golpes eficaces harán más daño.", "good");
-    setToast(choiceId === "potion" ? "Nara añade una poción a tu bolsa." : "Has descubierto la debilidad de Nácar.");
+      : `Aprendes el patrón de ${guardian}: los golpes eficaces harán más daño.`, "good");
+    setToast(choiceId === "potion" ? "Nara añade una poción a tu bolsa." : `Has descubierto la debilidad de ${guardian}.`);
   }
   state.xp += 15;
   state.pendingChoice = null;
@@ -201,7 +220,7 @@ function chooseStoryPath(choiceId) {
 
 function tapGlyph(type) {
   if (state.phase !== "explore" || state.pendingChoice !== "shrine-puzzle") return;
-  const solution = ["AGUA", "NATURALEZA", "FUEGO"];
+  const solution = state.campaign.chapter === 2 ? ["FUEGO", "AGUA", "NATURALEZA"] : ["AGUA", "NATURALEZA", "FUEGO"];
   const expected = solution[state.puzzleSequence.length];
   if (type !== expected) {
     state.puzzleSequence = [];
@@ -214,7 +233,7 @@ function tapGlyph(type) {
     state.pendingChoice = "shrine";
     state.puzzleSequence = [];
     appendLog("Resuelves el sello de los tres elementos. Nara te ofrece una recompensa.", "good");
-    setToast("¡El sello de la marea se ha abierto!");
+    setToast(state.campaign.chapter === 2 ? "¡El sello del viento se ha abierto!" : "¡El sello de la marea se ha abierto!");
   } else {
     setToast("El símbolo encaja. Continúa la secuencia.");
   }
@@ -222,13 +241,24 @@ function tapGlyph(type) {
 }
 
 function renderJourney() {
+  const chapterTwo = state.campaign.chapter === 2;
+  const boss = bosses[state.campaign.chapter];
   const count = Number(state.campaign.forest) + Number(state.campaign.shrine);
   const exploring = state.phase === "explore";
   const choosing = exploring && Boolean(state.pendingChoice);
+  const objective = chapterTwo ? "fragmentos" : "sellos";
+  $("chapter-index").textContent = chapterTwo ? "ACTO II" : "ACTO I";
+  $("chapter-name").textContent = chapterTwo ? "EL CANTO DE LA CANTERA" : "LA SEMILLA ROTA";
+  $("forest-place-name").textContent = chapterTwo ? "Cantera de Cristal" : "Sendero de los Susurros";
+  $("forest-place-copy").textContent = chapterTwo ? "Sigue el brillo bajo la roca." : "Busca entre las raíces del bosque.";
+  $("shrine-place-name").textContent = chapterTwo ? "Torre del Viento" : "Santuario de la Marea";
+  $("shrine-place-copy").textContent = chapterTwo ? "Restaura la señal de Nara." : "Pregunta a Nara por el segundo sello.";
+  $("ruins-place-name").textContent = chapterTwo ? "Cámara del Eclipse" : "Ruinas del Umbral";
+  $("ruins-place-copy").textContent = chapterTwo ? "Encuentra a Veyra." : "Abre el camino al guardián.";
   $("story-choices").hidden = !exploring || choosing;
   $("choice-panel").hidden = !choosing;
   if (choosing) renderChoicePanel();
-  $("seals-count").textContent = `${count} / 2 sellos`;
+  $("seals-count").textContent = `${count} / 2 ${objective}`;
   $("forest-button").disabled = !exploring || state.campaign.forest;
   $("shrine-button").disabled = !exploring || state.campaign.shrine;
   $("forest-button").classList.toggle("complete-location", state.campaign.forest);
@@ -242,23 +272,28 @@ function renderJourney() {
   const ruinsOpen = count === 2 && exploring;
   $("ruins-button").disabled = !ruinsOpen;
   $("ruins-button").classList.toggle("locked-location", !ruinsOpen);
-  $("ruins-status").textContent = state.campaign.complete ? "CAPÍTULO CERRADO" : ruinsOpen ? "CAMINO ABIERTO" : "BLOQUEADO";
+  $("ruins-status").textContent = state.campaign.complete ? "AVENTURA CERRADA" : ruinsOpen ? "CAMINO ABIERTO" : "BLOQUEADO";
 
   const messages = {
     camp: ["La luz del faro se apagó", "Una grieta violeta atraviesa el bosque. Nara, guardiana del faro, te pide recuperar los dos sellos que la mantenían cerrada. Antes de partir, elige el espíritu que viajará a tu lado.", "PRÓLOGO"],
-    explore: count === 2
-      ? ["El camino a las ruinas se abre", "Los dos sellos vuelven a brillar. Tus decisiones resuenan en ellos. Una presencia responde desde el otro lado del bosque; entra en las ruinas cuando estés listo.", "EXPLORACIÓN"]
-      : ["Una grieta despierta en el bosque", "Nara te entrega un mapa gastado. Recupera el sello del sendero y el del santuario; juntos pueden contener la grieta.", "EXPLORACIÓN"],
-    battle: ["Nácar protege la grieta", "El guardián no recuerda por qué lucha. Reduce su vitalidad, aprovecha las ventajas de tipo y protégete cuando prepare su golpe.", "COMBATE DE JEFE"],
-    defeat: ["La grieta sigue abierta", "Tu aliado necesita un respiro. Puedes cambiar de espíritu y volver a intentar el combate; los sellos que encontraste seguirán contigo.", "REINTENTO"],
-    victory: ["La luz regresa al faro", "Nácar baja la guardia. Los sellos se unen y la grieta se cierra por ahora. Nara promete que el bosque volverá a llamarte.", "CAPÍTULO COMPLETADO"]
+    explore: chapterTwo
+      ? count === 2
+        ? ["La Cámara del Eclipse se abre", "Los fragmentos de cristal vuelven a cantar. La última señal de Nara apunta a la Cámara del Eclipse, donde Veyra vigila la cantera.", "EXPLORACIÓN"]
+        : ["La cantera ha perdido su voz", "El faro vuelve a iluminar el bosque, pero la señal de la cantera sigue apagada. Recupera sus dos fragmentos para encontrar la cámara oculta.", "EXPLORACIÓN"]
+      : count === 2
+        ? ["El camino a las ruinas se abre", "Los dos sellos vuelven a brillar. Tus decisiones resuenan en ellos. Una presencia responde desde el otro lado del bosque; entra en las ruinas cuando estés listo.", "EXPLORACIÓN"]
+        : ["Una grieta despierta en el bosque", "Nara te entrega un mapa gastado. Recupera el sello del sendero y el del santuario; juntos pueden contener la grieta.", "EXPLORACIÓN"],
+    battle: [`${boss.name} protege el camino`, `${boss.epithet} no recuerda por qué lucha. Reduce su vitalidad, aprovecha las ventajas de tipo y protégete cuando anuncie su golpe.`, "COMBATE DE JEFE"],
+    defeat: ["El camino sigue cerrado", "Tu aliado necesita un respiro. Puedes cambiar de espíritu y volver a intentar el combate; lo que encontraste durante la aventura seguirá contigo.", "REINTENTO"],
+    interlude: ["El primer faro vuelve a brillar", "Nácar recuerda su antiguo pacto y la grieta del bosque se cierra. Pero una señal distante responde desde la cantera. Nara te pide seguir el eco.", "CAPÍTULO I · COMPLETADO"],
+    victory: ["La cantera recupera su voz", "Veyra deja de luchar. Las señales del bosque y la cantera vuelven a unirse, y el Umbral queda en silencio por primera vez en siglos.", "CAPÍTULO II · COMPLETADO"]
   };
   const [title, text, badge] = messages[state.phase];
   $("story-title").textContent = title;
   $("story-text").textContent = text;
   $("story-state").textContent = badge;
-  $("quest-title").textContent = state.phase === "victory" ? "La grieta está sellada" : "Reúne los sellos del faro";
-  $("round-label").textContent = state.phase === "battle" ? "JEFE · RUINAS DEL UMBRAL" : exploring ? "EXPLORACIÓN · BOSQUE DEL FARO" : state.phase === "victory" ? "CAPÍTULO 01 · COMPLETADO" : "PREPARATIVOS";
+  $("quest-title").textContent = state.phase === "victory" ? "Las dos señales están restauradas" : state.phase === "interlude" ? "Sigue el eco hasta la cantera" : chapterTwo ? "Recupera los fragmentos de cristal" : "Reúne los sellos del faro";
+  $("round-label").textContent = state.phase === "battle" ? chapterTwo ? "JEFE · CÁMARA DEL ECLIPSE" : "JEFE · RUINAS DEL UMBRAL" : exploring ? chapterTwo ? "EXPLORACIÓN · CANTERA" : "EXPLORACIÓN · BOSQUE DEL FARO" : state.phase === "interlude" ? "CAPÍTULO 01 · COMPLETADO" : state.phase === "victory" ? "CAPÍTULO 02 · COMPLETADO" : "PREPARATIVOS";
 
   const primary = $("start-button");
   primary.hidden = !["camp", "defeat"].includes(state.phase);
@@ -266,12 +301,14 @@ function renderJourney() {
   primary.innerHTML = state.phase === "defeat"
     ? `Reintentar con ${state.selected?.name || "un aliado"} <span>↻</span>`
     : state.selected ? `Partir con ${state.selected.name} <span>→</span>` : "Elige un espíritu para viajar <span>→</span>";
-  $("next-button").hidden = state.phase !== "victory";
+  $("next-button").hidden = !["interlude", "victory"].includes(state.phase);
+  $("next-button").innerHTML = state.phase === "interlude" ? "Continuar al capítulo II <span>→</span>" : "Nueva aventura <span>→</span>";
   $("battle-actions").hidden = state.phase !== "battle";
   $("keyboard-hint").textContent = state.phase === "battle"
     ? "TURNO · 1 atacar · 2 habilidad · 3 poción · 4 proteger"
     : state.phase === "explore" ? "MISIÓN · Recupera ambos sellos para abrir las ruinas."
-      : state.phase === "victory" ? "CAPÍTULO COMPLETADO · Tu aventura se guarda en este navegador."
+      : state.phase === "interlude" ? "CONTINÚA · La segunda señal espera en la cantera."
+        : state.phase === "victory" ? "CAPÍTULO COMPLETADO · Tu aventura se guarda en este navegador."
         : "MISIÓN · Explora dos lugares y recupera los sellos del faro.";
 }
 
@@ -283,9 +320,10 @@ function freshCreature(base) {
 }
 
 function freshBoss() {
+  const base = bosses[state.campaign.chapter];
   const scale = trainerLevel() - 1;
-  const maxHp = bossBase.hp + scale * 8;
-  return { ...bossBase, level: trainerLevel(), maxHp, hp: maxHp, attack: bossBase.attack + scale * 2, defense: bossBase.defense + scale };
+  const maxHp = base.hp + scale * 8;
+  return { ...base, level: trainerLevel(), maxHp, hp: maxHp, attack: base.attack + scale * 2, defense: base.defense + scale };
 }
 
 function renderFighter(side, fighter) {
@@ -366,7 +404,7 @@ function startBossBattle() {
   state.guarding = false;
   state.enemyIntent = "attack";
   state.phase = "battle";
-  appendLog("Nácar emerge de la grieta y bloquea el paso.");
+  appendLog(`${state.enemy.name} emerge y bloquea el paso.`);
   appendLog(`${state.selected.name} se prepara para proteger el faro.`, "good");
   renderFighter("player", state.player);
   renderFighter("enemy", state.enemy);
@@ -455,33 +493,86 @@ function enemyTurn() {
   state.enemyIntent = Math.random() < 0.42 ? "skill" : "attack";
   $("enemy-intent").textContent = state.enemyIntent === "skill" ? "CARGA HABILIDAD" : "BUSCA ABERTURA";
   if (state.enemyIntent === "skill") {
-    appendLog("Nácar reúne espinas. Protegerse puede reducir el próximo golpe.", "damage");
-    setToast("Nácar prepara Lanza de espinas. ¡Protégete en el próximo turno!");
+    appendLog(`${state.enemy.name} prepara ${state.enemy.skill}. Protegerse puede reducir el próximo golpe.`, "damage");
+    setToast(`${state.enemy.name} prepara ${state.enemy.skill}. ¡Protégete en el próximo turno!`);
   } else {
-    setToast("Nácar busca una abertura. Decide tu próximo movimiento.");
+    setToast(`${state.enemy.name} busca una abertura. Decide tu próximo movimiento.`);
   }
   updateActions();
 }
 
 function finishBattle(won) {
   state.busy = false;
-  state.phase = won ? "victory" : "defeat";
-  $("enemy-intent").textContent = won ? "DERROTADO" : "COMBATE CERRADO";
   if (won) {
     state.wins++;
     state.xp += 80;
-    state.campaign.complete = true;
-    appendLog("¡Nácar se rinde! La grieta queda sellada. +80 XP.", "good");
-    setToast("¡Victoria! El faro vuelve a iluminar el bosque.");
+    if (state.campaign.chapter === 1) {
+      state.campaign.chapterReady = true;
+      state.phase = "interlude";
+      appendLog("¡Nácar recuerda su pacto! El primer faro vuelve a brillar. +80 XP.", "good");
+      setToast("¡Victoria! Una segunda señal responde desde la cantera.");
+    } else {
+      state.campaign.complete = true;
+      state.phase = "victory";
+      appendLog("¡Veyra baja la guardia! Las dos señales vuelven a unirse. +80 XP.", "good");
+      setToast("¡Victoria! Has restaurado los faros del Umbral.");
+    }
   } else {
-    appendLog("Tu aliado cayó, pero los sellos siguen a salvo.", "damage");
+    state.phase = "defeat";
+    appendLog("Tu aliado cayó, pero los avances de la aventura siguen a salvo.", "damage");
     setToast("El guardián te vence. Descansa y vuelve a intentarlo.");
   }
+  $("enemy-intent").textContent = won ? "DERROTADO" : "COMBATE CERRADO";
   saveProgress();
   renderProgress();
   renderJourney();
   renderRoster();
   updateActions();
+}
+
+function continueCampaign() {
+  if (state.busy) return;
+  if (state.phase === "interlude") {
+    state.campaign.chapter = 2;
+    state.campaign.chapterReady = false;
+    state.campaign.started = true;
+    state.campaign.forest = false;
+    state.campaign.shrine = false;
+    state.campaign.forestChoice = null;
+    state.campaign.shrineChoice = null;
+    state.campaign.ecoBlessing = false;
+    state.campaign.startingEnergy = 0;
+    state.campaign.bonusPotion = false;
+    state.campaign.weaknessInsight = false;
+    state.phase = "explore";
+    state.pendingChoice = null;
+    state.puzzleSequence = [];
+    state.player = null;
+    state.enemy = null;
+    state.energy = 0;
+    state.potions = 2;
+    state.guarding = false;
+    state.enemyIntent = "attack";
+    $("player-name").textContent = state.selected?.name || "Elige un espíritu";
+    $("player-type").textContent = state.selected ? `${typeIcons[state.selected.type]} ${state.selected.type}` : "—";
+    $("player-art").textContent = state.selected?.emoji || "?";
+    $("player-art").dataset.type = state.selected?.type || "AGUA";
+    $("player-hp").textContent = "— / —";
+    $("enemy-name").textContent = "—";
+    $("enemy-type").textContent = "—";
+    $("enemy-intent").textContent = "—";
+    $("enemy-art").textContent = "?";
+    $("enemy-hp").textContent = "— / —";
+    $("player-health-fill").style.width = "100%";
+    $("enemy-health-fill").style.width = "100%";
+    saveProgress();
+    renderJourney();
+    renderRoster();
+    appendLog("Una señal llama desde la Cantera de Cristal. Nara te entrega un nuevo mapa.", "good");
+    setToast("Capítulo II: la cantera necesita tu ayuda.");
+    return;
+  }
+  if (state.phase === "victory") restartAdventure();
 }
 
 function restartAdventure() {
@@ -538,7 +629,7 @@ $("start-button").addEventListener("click", () => {
   if (state.phase === "camp") beginAdventure();
   else if (state.phase === "defeat") startBossBattle();
 });
-$("next-button").addEventListener("click", restartAdventure);
+$("next-button").addEventListener("click", continueCampaign);
 $("forest-button").addEventListener("click", () => explorePlace("forest"));
 $("shrine-button").addEventListener("click", () => explorePlace("shrine"));
 $("ruins-button").addEventListener("click", () => explorePlace("ruins"));
