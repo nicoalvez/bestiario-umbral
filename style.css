@@ -58,3 +58,11 @@
 .intent-badge{padding:4px 6px;border:1px solid #e5bb7230;border-radius:4px;background:#e5bb7209;color:#d6ba82;font:8px var(--mono);letter-spacing:.04em;white-space:nowrap}
 
 
+.choice-progress{margin:7px 0 0;color:var(--gold);font:9px var(--mono);letter-spacing:.04em}
+.choice-options.glyph-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.glyph-option{display:flex;min-height:73px;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.glyph-option .glyph-mark{font-size:20px}
+.glyph-option strong{font-size:9px}
+@media(max-width:520px){.choice-options.glyph-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.glyph-option{min-height:65px;padding:8px 4px}}
+
+
