@@ -4,73 +4,91 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10131c">
-  <meta name="description" content="Un juego original de criaturas y combates por turnos. Elige tu equipo y entra a la arena.">
-  <title>Bestiario Umbral — Duelo de criaturas</title>
+  <meta name="description" content="Una aventura original de rol por turnos. Explora las ruinas del Umbral y forma alianzas con espíritus antiguos.">
+  <title>Crónicas del Umbral — RPG por turnos</title>
   <link rel="stylesheet" href="style.css">
   <script src="game.js" defer></script>
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
-      <a class="brand" href="#inicio" aria-label="Bestiario Umbral, inicio">
+      <a class="brand" href="#inicio" aria-label="Crónicas del Umbral, inicio">
         <span class="brand-mark" aria-hidden="true">✦</span>
-        <span><strong>BESTIARIO</strong><small>UMBRAL</small></span>
+        <span><strong>CRÓNICAS</strong><small>DEL UMBRAL</small></span>
       </a>
-      <div class="profile-pill"><span class="profile-dot"></span><span>Entrenador/a</span><b id="trainer-level">Nv. 1</b></div>
+      <div class="profile-pill"><span class="profile-dot"></span><span>Vigía del faro</span><b id="trainer-level">Nv. 1</b></div>
     </header>
 
     <main id="inicio">
       <section class="intro-row">
         <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span> ARENA DE PRUEBA · TEMPORADA 01</p>
-          <h1>Elige tu criatura.<br><span>Entra a la arena.</span></h1>
-          <p class="intro-copy">Forma un vínculo, domina sus poderes y conquista el próximo duelo.</p>
+          <p class="eyebrow"><span class="eyebrow-line"></span> RPG DE AVENTURA · CAPÍTULO 01</p>
+          <h1>El Umbral volvió a abrirse.<br><span>Elige qué proteger.</span></h1>
+          <p class="intro-copy">Explora un mundo antiguo, haz alianzas y decide cada movimiento en combate.</p>
         </div>
-        <div class="record-card"><span class="record-icon">♛</span><div><small>VICTORIAS</small><strong id="wins-count">0</strong></div><span class="record-divider"></span><div><small>EXPERIENCIA</small><strong id="xp-count">0 <em>XP</em></strong></div></div>
+        <div class="record-card"><span class="record-icon">♛</span><div><small>GUARDIANES VENCIDOS</small><strong id="wins-count">0</strong></div><span class="record-divider"></span><div><small>EXPERIENCIA</small><strong id="xp-count">0 <em>XP</em></strong></div></div>
       </section>
 
-      <section class="arena-card" aria-label="Arena de combate">
-        <div class="arena-topline"><span><i class="live-dot"></i> ARENA UMBRAL</span><span id="round-label">SELECCIÓN DE EQUIPO</span></div>
+      <section class="panel story-panel" aria-labelledby="story-title">
+        <div class="story-top"><p class="eyebrow">ACTO I <span class="story-slash">/</span> LA SEMILLA ROTA</p><span class="story-state" id="story-state">PRÓLOGO</span></div>
+        <div class="story-copy"><div class="story-sigil" aria-hidden="true">✧</div><div><h2 id="story-title">La luz del faro se apagó</h2><p id="story-text">Una grieta violeta atraviesa el bosque. Nara, guardiana del faro, te pide recuperar los dos sellos que la mantenían cerrada. Antes de partir, elige el espíritu que viajará a tu lado.</p></div></div>
+        <div class="quest-strip"><span class="quest-icon" aria-hidden="true">◇</span><div><small>MISIÓN PRINCIPAL</small><strong id="quest-title">Reúne los sellos del faro</strong></div><span class="quest-progress" id="seals-count">0 / 2 sellos</span></div>
+        <div class="story-choices" id="story-choices" hidden>
+          <button class="location-card" id="forest-button" type="button">
+            <span class="location-icon forest-icon" aria-hidden="true">♧</span><span class="location-status" id="forest-status">POR EXPLORAR</span><strong>Sendero de los Susurros</strong><small>Busca entre las raíces del bosque.</small><span class="location-arrow">↗</span>
+          </button>
+          <button class="location-card" id="shrine-button" type="button">
+            <span class="location-icon shrine-icon" aria-hidden="true">⌂</span><span class="location-status" id="shrine-status">POR EXPLORAR</span><strong>Santuario de la Marea</strong><small>Pregunta a Nara por el segundo sello.</small><span class="location-arrow">↗</span>
+          </button>
+          <button class="location-card locked-location" id="ruins-button" type="button" disabled>
+            <span class="location-icon ruins-icon" aria-hidden="true">▧</span><span class="location-status" id="ruins-status">BLOQUEADO</span><strong>Ruinas del Umbral</strong><small>Abre el camino al guardián.</small><span class="location-arrow">↗</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="arena-card" aria-label="Combate por turnos">
+        <div class="arena-topline"><span><i class="live-dot"></i> CÍRCULO DE VIGILIA</span><span id="round-label">PREPARATIVOS</span></div>
         <div class="battlefield" id="battlefield">
           <div class="battle-glow"></div>
           <div class="combatant enemy-combatant" id="enemy-side" aria-live="polite">
-            <div class="combatant-info"><div><span class="combatant-label">RIVAL</span><h2 id="enemy-name">—</h2><span class="type-badge" id="enemy-type">—</span></div><span class="level-badge" id="enemy-level">Nv. 1</span></div>
+            <div class="combatant-info"><div><span class="combatant-label">GUARDIÁN</span><h2 id="enemy-name">—</h2><span class="type-badge" id="enemy-type">—</span></div><span class="level-badge" id="enemy-level">Nv. 1</span></div>
             <div class="health-track"><div class="health-fill" id="enemy-health-fill"></div></div><div class="health-caption"><span>VITALIDAD</span><span id="enemy-hp">— / —</span></div>
             <div class="creature-art enemy-art" id="enemy-art" aria-hidden="true">?</div>
           </div>
           <div class="versus-mark" aria-hidden="true">VS</div>
           <div class="combatant player-combatant" id="player-side" aria-live="polite">
             <div class="creature-art player-art" id="player-art" aria-hidden="true">?</div>
-            <div class="combatant-info"><div><span class="combatant-label">TU CRIATURA</span><h2 id="player-name">Elige tu equipo</h2><span class="type-badge" id="player-type">—</span></div><span class="level-badge" id="player-level">Nv. 1</span></div>
+            <div class="combatant-info"><div><span class="combatant-label">TU ALIADO</span><h2 id="player-name">Elige un espíritu</h2><span class="type-badge" id="player-type">—</span></div><span class="level-badge" id="player-level">Nv. 1</span></div>
             <div class="health-track"><div class="health-fill" id="player-health-fill"></div></div><div class="health-caption"><span>VITALIDAD</span><span id="player-hp">— / —</span></div>
           </div>
-          <div class="battle-toast" id="battle-toast" role="status" aria-live="polite">Elige una criatura para comenzar</div>
+          <div class="battle-toast" id="battle-toast" role="status" aria-live="polite">Prepara tu viaje, Vigía.</div>
         </div>
-        <div class="arena-footer"><span><span class="sparkle">✦</span> Cada duelo te acerca a la leyenda.</span><button class="text-button" id="sound-toggle" type="button" aria-pressed="false">♫ <span>Sonido: apagado</span></button></div>
+        <div class="arena-footer"><span><span class="sparkle">✦</span> La estrategia y los vínculos deciden la batalla.</span><button class="text-button" id="sound-toggle" type="button" aria-pressed="false">♫ <span>Sonido: apagado</span></button></div>
       </section>
 
       <section class="lower-grid">
         <section class="panel team-panel" aria-labelledby="team-heading">
-          <div class="section-heading"><div><p class="eyebrow">TU EQUIPO</p><h2 id="team-heading">Escoge compañero</h2></div><span class="selection-count" id="selection-count">0 / 1</span></div>
+          <div class="section-heading"><div><p class="eyebrow">VÍNCULO ESPIRITUAL</p><h2 id="team-heading">Elige tu compañero</h2></div><span class="selection-count" id="selection-count">0 / 1</span></div>
           <div class="creature-list" id="creature-list"></div>
           <div class="action-row" id="battle-actions" hidden>
             <button class="action-button primary-action" id="attack-button" type="button"><span class="action-icon">⚔</span><span><strong>Atacar</strong><small>Golpe básico · +1 energía</small></span><kbd>1</kbd></button>
             <button class="action-button skill-action" id="skill-button" type="button"><span class="action-icon">✧</span><span><strong id="skill-name">Habilidad</strong><small id="skill-hint">Consume 2 de energía</small></span><kbd>2</kbd></button>
             <button class="action-button heal-action" id="heal-button" type="button"><span class="action-icon">✚</span><span><strong>Poción</strong><small id="potions-left">2 disponibles</small></span><kbd>3</kbd></button>
+            <button class="action-button guard-action" id="guard-button" type="button"><span class="action-icon">⬡</span><span><strong>Proteger</strong><small>Reduce el próximo golpe</small></span><kbd>4</kbd></button>
           </div>
-          <button class="start-button" id="start-button" type="button" disabled>Elige una criatura para luchar <span>→</span></button>
-          <button class="next-button" id="next-button" type="button" hidden>Siguiente rival <span>→</span></button>
-          <p class="keyboard-hint" id="keyboard-hint">TIP · Los tipos tienen fortalezas y debilidades.</p>
+          <button class="start-button" id="start-button" type="button" disabled>Elige un espíritu para viajar <span>→</span></button>
+          <button class="next-button" id="next-button" type="button" hidden>Nueva aventura <span>→</span></button>
+          <p class="keyboard-hint" id="keyboard-hint">MISIÓN · Explora dos lugares y recupera los sellos del faro.</p>
         </section>
 
         <aside class="panel log-panel" aria-labelledby="log-heading">
-          <div class="section-heading log-heading"><div><p class="eyebrow">REGISTRO DE COMBATE</p><h2 id="log-heading">Bitácora</h2></div><span class="log-count" id="log-count">01</span></div>
-          <ol class="battle-log" id="battle-log" aria-live="polite"><li class="log-entry muted"><span class="log-marker">✦</span><span>La arena espera a su próximo retador.</span></li></ol>
-          <div class="type-tip"><span class="tip-icon">i</span><p><strong>Consejo de arena</strong><br><span id="type-tip-text">Fuego vence a Naturaleza · Naturaleza vence a Agua · Agua vence a Fuego.</span></p></div>
+          <div class="section-heading log-heading"><div><p class="eyebrow">DIARIO DE VIAJE</p><h2 id="log-heading">Bitácora</h2></div><span class="log-count" id="log-count">01</span></div>
+          <ol class="battle-log" id="battle-log" aria-live="polite"><li class="log-entry muted"><span class="log-marker">✦</span><span>El faro espera a su nueva Vigía.</span></li></ol>
+          <div class="type-tip"><span class="tip-icon">i</span><p><strong>Sabiduría del faro</strong><br><span id="type-tip-text">Fuego vence a Naturaleza · Naturaleza vence a Agua · Agua vence a Fuego.</span></p></div>
         </aside>
       </section>
     </main>
-    <footer class="site-footer"><span>BESTIARIO UMBRAL <span class="footer-sep">/</span> PROYECTO DE APRENDIZAJE</span><span>Un mundo original creado para esta arena <span class="footer-star">✦</span></span></footer>
+    <footer class="site-footer"><span>CRÓNICAS DEL UMBRAL <span class="footer-sep">/</span> RPG DE APRENDIZAJE</span><span>Una aventura original <span class="footer-star">✦</span></span></footer>
   </div>
 </body>
 </html>
