@@ -1,69 +1,164 @@
-// Datos y reglas del juego. Cambiar estos objetos permite crear criaturas nuevas.
+// Bestiario de aliados y reglas: aquí puedes inventar espíritus y ajustar sus números.
 const creatures = [
-  { id: "brasa", name: "Brasa", type: "FUEGO", emoji: "🦊", title: "Zorro de ceniza", maxHp: 96, attack: 18, defense: 8, skill: "Llama creciente", skillPower: 31, color: "fire", note: "Rápida y decidida" },
-  { id: "musgo", name: "Musgo", type: "NATURALEZA", emoji: "🐸", title: "Guardián del claro", maxHp: 112, attack: 15, defense: 11, skill: "Raíces vivas", skillPower: 26, color: "nature", note: "Resistente y sereno" },
-  { id: "nube", name: "Nube", type: "AGUA", emoji: "🦦", title: "Nutria de marea", maxHp: 102, attack: 16, defense: 9, skill: "Marea lunar", skillPower: 29, color: "water", note: "Versátil y astuta" }
+  { id: "brasa", name: "Brasa", type: "FUEGO", emoji: "🦊", title: "Zorro de ceniza", maxHp: 96, attack: 18, defense: 8, skill: "Llama creciente", skillPower: 31, note: "Rápida y decidida" },
+  { id: "musgo", name: "Musgo", type: "NATURALEZA", emoji: "🐸", title: "Guardián del claro", maxHp: 112, attack: 15, defense: 11, skill: "Raíces vivas", skillPower: 26, note: "Resistente y sereno" },
+  { id: "nube", name: "Nube", type: "AGUA", emoji: "🦦", title: "Nutria de marea", maxHp: 102, attack: 16, defense: 9, skill: "Marea lunar", skillPower: 29, note: "Versátil y astuta" }
 ];
-const rivals = [
-  { name: "Píxel", epithet: "Aprendiz de la bruma", type: "FUEGO", emoji: "🦎", hp: 82, attack: 13, defense: 6, skill: "Chispa salvaje", skillPower: 21 },
-  { name: "Luma", epithet: "Vigía del bosque", type: "NATURALEZA", emoji: "🦉", hp: 94, attack: 12, defense: 8, skill: "Látigo de hiedra", skillPower: 20 },
-  { name: "Rizo", epithet: "Nadador del alba", type: "AGUA", emoji: "🐢", hp: 88, attack: 13, defense: 7, skill: "Burbuja astral", skillPower: 22 },
-  { name: "Ónix", epithet: "Guardián del eclipse", type: "FUEGO", emoji: "🐉", hp: 103, attack: 14, defense: 9, skill: "Cometa oscuro", skillPower: 23 }
-];
+
+const bossBase = { name: "Nácar", epithet: "Guardián de la grieta", type: "NATURALEZA", emoji: "🦌", hp: 128, attack: 16, defense: 10, skill: "Lanza de espinas", skillPower: 25 };
 const typeBeats = { FUEGO: "NATURALEZA", NATURALEZA: "AGUA", AGUA: "FUEGO" };
-const icons = { FUEGO: "🔥", NATURALEZA: "🌿", AGUA: "💧" };
-const saved = loadProgress();
-const state = { selected: null, player: null, enemy: null, energy: 0, potions: 2, round: 0, wins: saved.wins, xp: saved.xp, busy: false, ended: false, sound: false, audio: null };
+const typeIcons = { FUEGO: "🔥", NATURALEZA: "🌿", AGUA: "💧" };
+const SAVE_KEY = "bestiario-umbral-rpg-save";
 const $ = id => document.getElementById(id);
 
-function loadProgress() {
-  try { return JSON.parse(localStorage.getItem("bestiario-umbral-save")) || { wins: 0, xp: 0 }; }
-  catch { return { wins: 0, xp: 0 }; }
+function blankCampaign() {
+  return { started: false, forest: false, shrine: false, complete: false, selectedId: null };
 }
-function saveProgress() { localStorage.setItem("bestiario-umbral-save", JSON.stringify({ wins: state.wins, xp: state.xp })); }
+
+function loadProgress() {
+  const defaults = { wins: 0, xp: 0, campaign: blankCampaign() };
+  try {
+    // Lee también el guardado del prototipo anterior para no perder sus victorias.
+    const old = JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || JSON.parse(localStorage.getItem("bestiario-umbral-save") || "null");
+    if (!old) return defaults;
+    return {
+      wins: Math.max(0, Number(old.wins) || 0),
+      xp: Math.max(0, Number(old.xp) || 0),
+      campaign: { ...blankCampaign(), ...(old.campaign || {}) }
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+const saved = loadProgress();
+const initialCampaign = saved.campaign;
+const state = {
+  wins: saved.wins,
+  xp: saved.xp,
+  campaign: initialCampaign,
+  selected: creatures.find(creature => creature.id === initialCampaign.selectedId) || null,
+  player: null,
+  enemy: null,
+  energy: 0,
+  potions: 2,
+  guarding: false,
+  phase: initialCampaign.complete ? "victory" : initialCampaign.started ? "explore" : "camp",
+  busy: false,
+  sound: false,
+  audio: null
+};
+
 function trainerLevel() { return Math.floor(state.xp / 100) + 1; }
+
+function saveProgress() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ wins: state.wins, xp: state.xp, campaign: state.campaign }));
+  } catch { /* La aventura sigue si el navegador bloquea el almacenamiento local. */ }
+}
+
 function renderProgress() {
   $("wins-count").textContent = state.wins;
   $("xp-count").innerHTML = `${state.xp} <em>XP</em>`;
   $("trainer-level").textContent = `Nv. ${trainerLevel()}`;
 }
+
 function renderRoster() {
   const roster = $("creature-list");
   roster.innerHTML = "";
+  const canChoose = ["camp", "defeat", "victory"].includes(state.phase);
   creatures.forEach(creature => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `creature-card${state.selected?.id === creature.id ? " selected" : ""}`;
     button.setAttribute("aria-pressed", String(state.selected?.id === creature.id));
-    button.innerHTML = `<span class="creature-card-head"><span class="creature-emoji">${creature.emoji}</span><span class="creature-type">${icons[creature.type]} ${creature.type}</span></span><strong>${creature.name}</strong><small>${creature.title}</small><span class="mini-stats"><span>PV <b>${creature.maxHp}</b></span><span>ATQ <b>${creature.attack}</b></span><span>DEF <b>${creature.defense}</b></span></span>`;
+    button.disabled = !canChoose;
+    button.innerHTML = `<span class="creature-card-head"><span class="creature-emoji">${creature.emoji}</span><span class="creature-type">${typeIcons[creature.type]} ${creature.type}</span></span><strong>${creature.name}</strong><small>${creature.title}</small><span class="mini-stats"><span>PV <b>${creature.maxHp}</b></span><span>ATQ <b>${creature.attack}</b></span><span>DEF <b>${creature.defense}</b></span></span>`;
     button.addEventListener("click", () => {
-      if (state.busy || (state.player && !state.ended)) return;
+      if (!canChoose) return;
       state.selected = creature;
+      state.campaign.selectedId = creature.id;
+      saveProgress();
       renderRoster();
       $("selection-count").textContent = "1 / 1";
-      $("start-button").disabled = false;
-      $("start-button").innerHTML = `Luchar con ${creature.name} <span>→</span>`;
-      setToast(`${creature.name}, te elijo a ti.`);
+      $("player-name").textContent = creature.name;
+      $("player-type").textContent = `${typeIcons[creature.type]} ${creature.type}`;
+      $("player-art").textContent = creature.emoji;
+      $("player-art").dataset.type = creature.type;
+      setToast(`${creature.name} se une a tu viaje.`);
+      renderJourney();
     });
     roster.appendChild(button);
   });
+  $("selection-count").textContent = state.selected ? "1 / 1" : "0 / 1";
 }
-function freshCreature(base, level = trainerLevel()) {
-  const scale = Math.max(0, level - 1);
-  return { ...base, level, maxHp: base.maxHp + scale * 6, hp: base.maxHp + scale * 6, attack: base.attack + scale * 2, defense: base.defense + scale };
-}
-function freshRival() {
-  const base = rivals[Math.floor(Math.random() * rivals.length)];
-  const level = Math.max(1, trainerLevel() + Math.floor(state.round / 2));
-  const scale = level - 1;
-  return { ...base, level, maxHp: base.hp + scale * 7, hp: base.hp + scale * 7, attack: base.attack + scale * 2, defense: base.defense + scale };
-}
+
 function setToast(message) { $("battle-toast").textContent = message; }
+
+function renderJourney() {
+  const count = Number(state.campaign.forest) + Number(state.campaign.shrine);
+  const exploring = state.phase === "explore";
+  $("story-choices").hidden = !exploring;
+  $("seals-count").textContent = `${count} / 2 sellos`;
+  $("forest-button").disabled = !exploring || state.campaign.forest;
+  $("shrine-button").disabled = !exploring || state.campaign.shrine;
+  $("forest-button").classList.toggle("complete-location", state.campaign.forest);
+  $("shrine-button").classList.toggle("complete-location", state.campaign.shrine);
+  $("forest-status").textContent = state.campaign.forest ? "SELLO RECUPERADO" : "POR EXPLORAR";
+  $("shrine-status").textContent = state.campaign.shrine ? "SELLO RECUPERADO" : "POR EXPLORAR";
+  const ruinsOpen = count === 2 && exploring;
+  $("ruins-button").disabled = !ruinsOpen;
+  $("ruins-button").classList.toggle("locked-location", !ruinsOpen);
+  $("ruins-status").textContent = state.campaign.complete ? "CAPÍTULO CERRADO" : ruinsOpen ? "CAMINO ABIERTO" : "BLOQUEADO";
+
+  const messages = {
+    camp: ["La luz del faro se apagó", "Una grieta violeta atraviesa el bosque. Nara, guardiana del faro, te pide recuperar los dos sellos que la mantenían cerrada. Antes de partir, elige el espíritu que viajará a tu lado.", "PRÓLOGO"],
+    explore: count === 2
+      ? ["El camino a las ruinas se abre", "Los dos sellos vuelven a brillar. Una presencia responde desde el otro lado del bosque. Reúne a tu aliado y entra en las ruinas cuando estés listo.", "EXPLORACIÓN"]
+      : ["Una grieta despierta en el bosque", "Nara te entrega un mapa gastado. Recupera el sello del sendero y el del santuario; juntos pueden contener la grieta.", "EXPLORACIÓN"],
+    battle: ["Nácar protege la grieta", "El guardián no recuerda por qué lucha. Reduce su vitalidad, aprovecha las ventajas de tipo y protégete cuando prepare su golpe.", "COMBATE DE JEFE"],
+    defeat: ["La grieta sigue abierta", "Tu aliado necesita un respiro. Puedes cambiar de espíritu y volver a intentar el combate; los sellos que encontraste seguirán contigo.", "REINTENTO"],
+    victory: ["La luz regresa al faro", "Nácar baja la guardia. Los sellos se unen y la grieta se cierra por ahora. Nara promete que el bosque volverá a llamarte.", "CAPÍTULO COMPLETADO"]
+  };
+  const [title, text, badge] = messages[state.phase];
+  $("story-title").textContent = title;
+  $("story-text").textContent = text;
+  $("story-state").textContent = badge;
+  $("quest-title").textContent = state.phase === "victory" ? "La grieta está sellada" : "Reúne los sellos del faro";
+  $("round-label").textContent = state.phase === "battle" ? "JEFE · RUINAS DEL UMBRAL" : exploring ? "EXPLORACIÓN · BOSQUE DEL FARO" : state.phase === "victory" ? "CAPÍTULO 01 · COMPLETADO" : "PREPARATIVOS";
+
+  const primary = $("start-button");
+  primary.hidden = !["camp", "defeat"].includes(state.phase);
+  primary.disabled = !state.selected || state.busy;
+  primary.innerHTML = state.phase === "defeat"
+    ? `Reintentar con ${state.selected?.name || "un aliado"} <span>↻</span>`
+    : state.selected ? `Partir con ${state.selected.name} <span>→</span>` : "Elige un espíritu para viajar <span>→</span>";
+  $("next-button").hidden = state.phase !== "victory";
+  $("battle-actions").hidden = state.phase !== "battle";
+  $("keyboard-hint").textContent = state.phase === "battle"
+    ? "TURNO · 1 atacar · 2 habilidad · 3 poción · 4 proteger"
+    : state.phase === "explore" ? "MISIÓN · Recupera ambos sellos para abrir las ruinas."
+      : state.phase === "victory" ? "CAPÍTULO COMPLETADO · Tu aventura se guarda en este navegador."
+        : "MISIÓN · Explora dos lugares y recupera los sellos del faro.";
+}
+
+function freshCreature(base) {
+  const level = trainerLevel();
+  const scale = level - 1;
+  const maxHp = base.maxHp + scale * 6;
+  return { ...base, level, maxHp, hp: maxHp, attack: base.attack + scale * 2, defense: base.defense + scale };
+}
+
+function freshBoss() {
+  const scale = trainerLevel() - 1;
+  const maxHp = bossBase.hp + scale * 8;
+  return { ...bossBase, level: trainerLevel(), maxHp, hp: maxHp, attack: bossBase.attack + scale * 2, defense: bossBase.defense + scale };
+}
+
 function renderFighter(side, fighter) {
-  const isPlayer = side === "player";
-  const prefix = isPlayer ? "player" : "enemy";
+  const prefix = side === "player" ? "player" : "enemy";
   $(`${prefix}-name`).textContent = fighter.name;
-  $(`${prefix}-type`).textContent = `${icons[fighter.type]} ${fighter.type}`;
+  $(`${prefix}-type`).textContent = `${typeIcons[fighter.type]} ${fighter.type}`;
   $(`${prefix}-level`).textContent = `Nv. ${fighter.level}`;
   $(`${prefix}-hp`).textContent = `${Math.max(0, fighter.hp)} / ${fighter.maxHp}`;
   const fill = $(`${prefix}-health-fill`);
@@ -74,39 +169,8 @@ function renderFighter(side, fighter) {
   const art = $(`${prefix}-art`);
   art.textContent = fighter.emoji;
   art.dataset.type = fighter.type;
-  $(isPlayer ? "player-side" : "enemy-side").classList.toggle("active-fighter", true);
 }
-function startBattle() {
-  if (!state.selected || state.busy) return;
-  state.player = freshCreature(state.selected);
-  state.enemy = freshRival();
-  state.energy = 0;
-  state.potions = 2;
-  state.ended = false;
-  state.round++;
-  $("round-label").textContent = `DUELO ${String(state.round).padStart(2, "0")}`;
-  $("player-art").classList.remove("hidden");
-  $("enemy-art").classList.remove("hidden");
-  renderFighter("player", state.player);
-  renderFighter("enemy", state.enemy);
-  $("battle-actions").hidden = false;
-  $("start-button").hidden = true;
-  $("next-button").hidden = true;
-  $("keyboard-hint").textContent = "TECLAS · 1 atacar · 2 habilidad · 3 poción";
-  $("battle-log").innerHTML = "";
-  appendLog(`¡${state.enemy.name} aparece en la arena!`);
-  appendLog(`${state.player.name} acepta el desafío.`);
-  updateActions();
-  setToast(`¡Duelo ${state.round}! ${state.enemy.name} te desafía.`);
-}
-function updateActions() {
-  $("skill-name").textContent = state.player?.skill || "Habilidad";
-  $("skill-hint").textContent = `Consume 2 energía · ${state.energy}/2`;
-  $("skill-button").disabled = !state.player || state.busy || state.ended || state.energy < 2;
-  $("attack-button").disabled = !state.player || state.busy || state.ended;
-  $("heal-button").disabled = !state.player || state.busy || state.ended || state.potions <= 0 || state.player.hp >= state.player.maxHp;
-  $("potions-left").textContent = `${state.potions} disponible${state.potions === 1 ? "" : "s"}`;
-}
+
 function appendLog(message, kind = "") {
   const log = $("battle-log");
   const item = document.createElement("li");
@@ -117,33 +181,98 @@ function appendLog(message, kind = "") {
   while (log.children.length > 8) log.lastElementChild.remove();
   $("log-count").textContent = String(log.children.length).padStart(2, "0");
 }
-function damageAmount(attacker, defender, power, skill = false) {
+
+function updateActions() {
+  $("skill-name").textContent = state.player?.skill || "Habilidad";
+  $("skill-hint").textContent = `Consume 2 energía · ${state.energy}/2`;
+  $("skill-button").disabled = state.phase !== "battle" || state.busy || state.energy < 2;
+  $("attack-button").disabled = state.phase !== "battle" || state.busy;
+  $("heal-button").disabled = state.phase !== "battle" || state.busy || state.potions <= 0 || !state.player || state.player.hp >= state.player.maxHp;
+  $("potions-left").textContent = `${state.potions} disponible${state.potions === 1 ? "" : "s"}`;
+  $("guard-button").disabled = state.phase !== "battle" || state.busy;
+}
+
+function beginAdventure() {
+  if (!state.selected || state.phase !== "camp") return;
+  state.campaign = { ...blankCampaign(), started: true, selectedId: state.selected.id };
+  state.phase = "explore";
+  saveProgress();
+  renderJourney();
+  appendLog(`${state.selected.name} parte contigo hacia el bosque.` , "good");
+  setToast("La aventura comienza. Explora los lugares del mapa.");
+}
+
+function explorePlace(place) {
+  if (state.phase !== "explore") return;
+  if (place === "forest" && !state.campaign.forest) {
+    state.campaign.forest = true;
+    state.xp += 15;
+    appendLog("Entre las raíces encuentras el primer sello. +15 XP.", "good");
+    setToast("El bosque te entrega el primer sello.");
+  } else if (place === "shrine" && !state.campaign.shrine) {
+    state.campaign.shrine = true;
+    state.campaign.bonusPotion = true;
+    state.xp += 15;
+    appendLog("Nara despierta el sello de la marea y te da una poción extra. +15 XP.", "good");
+    setToast("El santuario te entrega el segundo sello.");
+  } else if (place === "ruins" && state.campaign.forest && state.campaign.shrine) {
+    startBossBattle();
+    return;
+  }
+  saveProgress();
+  renderProgress();
+  renderJourney();
+}
+
+function startBossBattle() {
+  if (!state.selected || !state.campaign.forest || !state.campaign.shrine || state.busy) return;
+  state.player = freshCreature(state.selected);
+  state.enemy = freshBoss();
+  state.energy = 0;
+  state.potions = 2 + Number(Boolean(state.campaign.bonusPotion));
+  state.guarding = false;
+  state.phase = "battle";
+  $("battle-log").innerHTML = "";
+  appendLog("Nácar emerge de la grieta y bloquea el paso.");
+  appendLog(`${state.selected.name} se prepara para proteger el faro.`, "good");
+  renderFighter("player", state.player);
+  renderFighter("enemy", state.enemy);
+  renderJourney();
+  updateActions();
+  setToast("¡El guardián despierta! Elige tu primer movimiento.");
+}
+
+function damageAmount(attacker, defender, power) {
   const strong = typeBeats[attacker.type] === defender.type;
   const weak = typeBeats[defender.type] === attacker.type;
-  const effectiveness = strong ? 1.5 : weak ? 0.75 : 1;
+  const multiplier = strong ? 1.5 : weak ? 0.75 : 1;
   const base = Math.max(5, power - defender.defense * 0.45 + Math.floor(Math.random() * 5));
-  return { damage: Math.round(base * effectiveness), strong, weak, skill };
+  return { damage: Math.round(base * multiplier), strong, weak };
 }
+
 function strike(attacker, defender, side, skill = false) {
   const power = skill ? attacker.skillPower : attacker.attack;
-  const result = damageAmount(attacker, defender, power, skill);
+  const result = damageAmount(attacker, defender, power);
+  if (side === "enemy" && state.guarding) {
+    result.damage = Math.max(1, Math.floor(result.damage * 0.4));
+    state.guarding = false;
+    result.guarded = true;
+  }
   defender.hp = Math.max(0, defender.hp - result.damage);
   renderFighter(side === "player" ? "enemy" : "player", defender);
   const targetArt = $(side === "player" ? "enemy-art" : "player-art");
   targetArt.classList.remove("hit-flash", "shake");
   void targetArt.offsetWidth;
   targetArt.classList.add("hit-flash", "shake");
-  let extra = result.strong ? " ¡Es muy eficaz!" : result.weak ? " No fue muy eficaz…" : "";
   const move = skill ? attacker.skill : "ataque básico";
-  appendLog(`${attacker.name} usa ${move}: ${result.damage} de daño.${extra}`, result.strong ? "good" : "damage");
+  const note = result.guarded ? " Tu protección amortigua el golpe." : result.strong ? " ¡Es muy eficaz!" : result.weak ? " No fue muy eficaz…" : "";
+  appendLog(`${attacker.name} usa ${move}: ${result.damage} de daño.${note}`, result.guarded || result.strong ? "good" : "damage");
   soundEffect(result.strong ? 660 : 380);
-  if (result.strong) setToast("¡Golpe súper eficaz!");
-  else if (result.weak) setToast("Ese tipo de ataque no es muy eficaz…");
-  else setToast(`${attacker.name} inflige ${result.damage} de daño.`);
+  setToast(result.guarded ? `Protección: solo recibes ${result.damage} de daño.` : result.strong ? "¡Golpe súper eficaz!" : result.weak ? "Ese tipo de ataque no es muy eficaz…" : `${attacker.name} inflige ${result.damage} de daño.`);
 }
+
 function playerAttack(skill = false) {
-  if (!state.player || state.busy || state.ended) return;
-  if (skill && state.energy < 2) return;
+  if (!state.player || state.phase !== "battle" || state.busy || (skill && state.energy < 2)) return;
   state.busy = true;
   if (skill) state.energy -= 2;
   else state.energy = Math.min(2, state.energy + 1);
@@ -152,56 +281,83 @@ function playerAttack(skill = false) {
   if (state.enemy.hp <= 0) { finishBattle(true); return; }
   window.setTimeout(enemyTurn, 720);
 }
+
 function usePotion() {
-  if (!state.player || state.busy || state.ended || !state.potions || state.player.hp >= state.player.maxHp) return;
+  if (!state.player || state.phase !== "battle" || state.busy || !state.potions || state.player.hp >= state.player.maxHp) return;
   state.busy = true;
   state.potions--;
-  const heal = Math.min(30, state.player.maxHp - state.player.hp);
+  const heal = Math.min(32, state.player.maxHp - state.player.hp);
   state.player.hp += heal;
   renderFighter("player", state.player);
-  appendLog(`${state.player.name} recupera ${heal} puntos con una poción.`, "good");
-  setToast(`${state.player.name} recuperó ${heal} PV.`);
+  appendLog(`${state.selected.name} recupera ${heal} PV con una poción.`, "good");
+  setToast(`${state.selected.name} recuperó ${heal} PV.`);
   updateActions();
   window.setTimeout(enemyTurn, 700);
 }
+
+function useGuard() {
+  if (state.phase !== "battle" || state.busy) return;
+  state.busy = true;
+  state.guarding = true;
+  state.energy = Math.min(2, state.energy + 1);
+  appendLog(`${state.selected.name} se protege y carga 1 de energía.`, "good");
+  setToast("Preparas la defensa para el próximo golpe.");
+  updateActions();
+  window.setTimeout(enemyTurn, 650);
+}
+
 function enemyTurn() {
-  if (!state.enemy || state.ended) { state.busy = false; return; }
-  const enemyCanUseSkill = state.enemy.skillPower && Math.random() < 0.33;
-  strike(state.enemy, state.player, "enemy", enemyCanUseSkill);
+  if (state.phase !== "battle" || !state.enemy || !state.player) { state.busy = false; return; }
+  const usesSkill = Math.random() < 0.4;
+  strike(state.enemy, state.player, "enemy", usesSkill);
   if (state.player.hp <= 0) { finishBattle(false); return; }
   state.busy = false;
   updateActions();
 }
+
 function finishBattle(won) {
-  state.ended = true;
   state.busy = false;
-  updateActions();
-  $("battle-actions").hidden = true;
-  $("next-button").hidden = !won;
-  $("start-button").hidden = won;
+  state.phase = won ? "victory" : "defeat";
   if (won) {
-    const reward = 30 + state.enemy.level * 10;
     state.wins++;
-    state.xp += reward;
-    saveProgress();
-    renderProgress();
-    appendLog(`¡Victoria! Recibes ${reward} XP.`, "good");
-    setToast(`¡Victoria! +${reward} XP`);
-    $("next-button").focus({ preventScroll: true });
+    state.xp += 80;
+    state.campaign.complete = true;
+    appendLog("¡Nácar se rinde! La grieta queda sellada. +80 XP.", "good");
+    setToast("¡Victoria! El faro vuelve a iluminar el bosque.");
   } else {
-    appendLog("Tu criatura cayó en combate. ¡A entrenar y volver!", "damage");
-    setToast("Derrota. La arena te espera de nuevo.");
-    $("start-button").hidden = false;
-    $("start-button").disabled = false;
-    $("start-button").innerHTML = "Volver a intentarlo <span>↻</span>";
+    appendLog("Tu aliado cayó, pero los sellos siguen a salvo.", "damage");
+    setToast("El guardián te vence. Descansa y vuelve a intentarlo.");
   }
-  $("keyboard-hint").textContent = won ? "VICTORIA · Tu progreso queda guardado en este navegador." : "TIP · Cambiar de tipo puede darte ventaja en el próximo duelo.";
+  saveProgress();
+  renderProgress();
+  renderJourney();
+  renderRoster();
+  updateActions();
 }
-function nextBattle() {
+
+function restartAdventure() {
   if (state.busy) return;
-  state.selected = state.selected || creatures[0];
-  startBattle();
+  state.campaign = blankCampaign();
+  state.player = null;
+  state.enemy = null;
+  state.phase = "camp";
+  state.energy = 0;
+  state.potions = 2;
+  state.guarding = false;
+  $("player-name").textContent = state.selected?.name || "Elige un espíritu";
+  $("player-hp").textContent = "— / —";
+  $("enemy-name").textContent = "—";
+  $("enemy-hp").textContent = "— / —";
+  $("player-health-fill").style.width = "100%";
+  $("enemy-health-fill").style.width = "100%";
+  $("battle-log").innerHTML = "<li class=\"log-entry muted\"><span class=\"log-marker\">✦</span><span>El faro espera a su nueva Vigía.</span></li>";
+  $("log-count").textContent = "01";
+  saveProgress();
+  renderRoster();
+  renderJourney();
+  setToast("Elige a tu aliado y vuelve a partir.");
 }
+
 function soundEffect(frequency) {
   if (!state.sound) return;
   try {
@@ -212,16 +368,25 @@ function soundEffect(frequency) {
     oscillator.type = "sine";
     gain.gain.setValueAtTime(0.07, state.audio.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, state.audio.currentTime + 0.14);
-    oscillator.connect(gain); gain.connect(state.audio.destination);
-    oscillator.start(); oscillator.stop(state.audio.currentTime + 0.14);
-  } catch { /* El juego sigue funcionando si el navegador bloquea el audio. */ }
+    oscillator.connect(gain);
+    gain.connect(state.audio.destination);
+    oscillator.start();
+    oscillator.stop(state.audio.currentTime + 0.14);
+  } catch { /* El juego funciona aunque el navegador bloquee el audio. */ }
 }
 
-$("start-button").addEventListener("click", () => state.player && state.ended ? startBattle() : startBattle());
-$("next-button").addEventListener("click", nextBattle);
+$("start-button").addEventListener("click", () => {
+  if (state.phase === "camp") beginAdventure();
+  else if (state.phase === "defeat") startBossBattle();
+});
+$("next-button").addEventListener("click", restartAdventure);
+$("forest-button").addEventListener("click", () => explorePlace("forest"));
+$("shrine-button").addEventListener("click", () => explorePlace("shrine"));
+$("ruins-button").addEventListener("click", () => explorePlace("ruins"));
 $("attack-button").addEventListener("click", () => playerAttack(false));
 $("skill-button").addEventListener("click", () => playerAttack(true));
 $("heal-button").addEventListener("click", usePotion);
+$("guard-button").addEventListener("click", useGuard);
 $("sound-toggle").addEventListener("click", event => {
   state.sound = !state.sound;
   event.currentTarget.setAttribute("aria-pressed", String(state.sound));
@@ -233,7 +398,14 @@ document.addEventListener("keydown", event => {
   if (event.key === "1") playerAttack(false);
   if (event.key === "2") playerAttack(true);
   if (event.key === "3") usePotion();
+  if (event.key === "4") useGuard();
 });
+
+$("player-art").dataset.type = state.selected?.type || "AGUA";
+$("enemy-art").dataset.type = "NATURALEZA";
 renderProgress();
 renderRoster();
+renderJourney();
+if (state.phase === "explore") setToast("Tu aventura continúa. Elige un lugar para explorar.");
+if (state.phase === "victory") setToast("El faro vuelve a iluminar el bosque.");
 
