@@ -13,7 +13,7 @@ const chapters = {
   1: { index: "ACTO I", name: "LA SEMILLA ROTA", region: "Bosque del Faro", objective: "sellos", firstPlace: "Sendero de los Susurros", firstCopy: "Busca entre las raíces del bosque.", secondPlace: "Santuario de la Marea", secondCopy: "Pregunta a Nara por el segundo sello.", finalPlace: "Ruinas del Umbral", finalCopy: "Abre el camino al guardián.", clue: "El agua nutre la hoja; la hoja despierta la llama; la ceniza vuelve al agua.", puzzle: ["AGUA", "NATURALEZA", "FUEGO"], puzzleTitle: "Resuelve el sello de los tres elementos", forestTitle: "Una voz tiembla entre las raíces", forestText: "Un eco antiguo está atrapado bajo una raíz de ceniza. Su luz podría protegerte o darte fuerzas para el combate.", guardianText: "El sello está cubierto de símbolos. Nara puede prepararte una poción o ayudarte a estudiar el patrón del guardián.", bossLead: "Una presencia responde desde el otro lado del bosque", intro: "Nara te entrega un mapa gastado. Recupera el sello del sendero y el del santuario; juntos pueden contener la grieta.", interludeTitle: "El primer faro vuelve a brillar", interludeText: "Nácar recuerda su antiguo pacto y la grieta del bosque se cierra. Pero una señal distante responde desde la cantera. Nara te pide seguir el eco.", interludeBadge: "CAPÍTULO I · COMPLETADO" },
   2: { index: "ACTO II", name: "EL CANTO DE LA CANTERA", region: "Cantera de Cristal", objective: "fragmentos", firstPlace: "Cantera de Cristal", firstCopy: "Sigue el brillo bajo la roca.", secondPlace: "Torre del Viento", secondCopy: "Restaura la señal de Nara.", finalPlace: "Cámara del Eclipse", finalCopy: "Encuentra a Veyra.", clue: "La llama levanta el vapor; el agua alimenta la raíz; la raíz guarda la llama.", puzzle: ["FUEGO", "AGUA", "NATURALEZA"], puzzleTitle: "Despierta el sello del viento", forestTitle: "Una luz parpadea en el cristal", forestText: "Un eco quedó atrapado dentro de una geoda. Su luz podría protegerte o darte fuerzas para el combate.", guardianText: "El viento ha vuelto a la torre. Nara puede prepararte una poción o ayudarte a estudiar el patrón de Veyra.", bossLead: "La última señal de Nara apunta a la Cámara del Eclipse", intro: "El faro vuelve a iluminar el bosque, pero la señal de la cantera sigue apagada. Recupera sus dos fragmentos para encontrar la cámara oculta.", interludeTitle: "La cantera recupera su voz", interludeText: "Veyra deja de luchar y la cantera vuelve a cantar. Bajo sus cristales, una raíz negra se extiende hacia el valle. El Umbral todavía tiene una herida abierta.", interludeBadge: "CAPÍTULO II · COMPLETADO" },
   3: { index: "ACTO III", name: "RAÍCES BAJO LA PIEDRA", region: "Valle de las Raíces", objective: "raíces", firstPlace: "Jardín Petrificado", firstCopy: "Escucha lo que duerme bajo la tierra.", secondPlace: "Acueducto Antiguo", secondCopy: "Devuelve el agua al valle.", finalPlace: "Trono de Savia", finalCopy: "Enfrenta al corazón de la raíz negra.", clue: "La raíz bebe del agua; el agua se alza con el fuego; el fuego limpia la raíz.", puzzle: ["NATURALEZA", "AGUA", "FUEGO"], puzzleTitle: "Ordena el ciclo de la raíz", forestTitle: "Una semilla late bajo la piedra", forestText: "Una semilla antigua pide despertar. Puedes proteger su brote o tomar su fuerza para la batalla.", guardianText: "Un mecanismo cubierto de musgo bloquea el acueducto. Nara te ayuda a recuperar el agua o a leer la defensa del guardián.", bossLead: "El Trono de Savia se abre al final del valle", intro: "La raíz negra llegó al valle. Recupera la semilla y restaura el acueducto antes de que cubra los caminos.", interludeTitle: "El valle vuelve a respirar", interludeText: "La raíz oscura retrocede. En sus anillos aparece un mapa hacia el norte, donde una tormenta lleva días inmóvil sobre las montañas.", interludeBadge: "CAPÍTULO III · COMPLETADO" },
-  4: { index: "ACTO IV", name: "LA TORMENTA QUIETA", region: "Cumbres del Relámpago", objective: "campanas", firstPlace: "Paso de las Nubes", firstCopy: "Busca la primera campana del cielo.", secondPlace: "Observatorio Quebrado", secondCopy: "Alinea la señal bajo la tormenta.", finalPlace: "Aguja del Trueno", finalCopy: "Detén el relámpago que no cae.", clue: "El agua guía al rayo; el rayo despierta la llama; la llama devuelve el agua al cielo.", puzzle: ["AGUA", "FUEGO", "NATURALEZA"], puzzleTitle: "Alinea las campanas del cielo", forestTitle: "Una chispa pide refugio", forestText: "Una chispa consciente tiembla dentro de una nube. Puedes darle cobijo o absorber su impulso.", guardianText: "El observatorio conserva una última señal. Nara puede prepararte para resistir o revelar la guardia del enemigo.", bossLead: "La Aguja del Trueno rompe las nubes inmóviles", intro: "Una tormenta cubre las cumbres sin avanzar. Encuentra sus dos campanas y descubre quién retiene el relámpago.", interludeTitle: "La tormenta por fin cae", interludeText: "El trueno libera el cielo y revela una puerta bajo las nubes. Al otro lado, el Umbral parece tener un corazón propio.", interludeBadge: "CAPÍTULO IV · COMPLETADO" },
+  4: { index: "ACTO IV", name: "LA TORMENTA QUIETA", region: "Cumbres del Relámpago", objective: "campanas", firstPlace: "Paso de las Nubes", firstCopy: "Busca la primera campana del cielo.", secondPlace: "Observatorio Quebrado", secondCopy: "Alinea la señal bajo la tormenta.", finalPlace: "Aguja del Trueno", finalCopy: "Detén el relámpago que no cae.", clue: "El agua calma la raíz; la raíz alimenta la llama; la llama devuelve el agua al cielo.", puzzle: ["AGUA", "NATURALEZA", "FUEGO"], puzzleTitle: "Alinea las campanas del cielo", forestTitle: "Una chispa pide refugio", forestText: "Una chispa consciente tiembla dentro de una nube. Puedes darle cobijo o absorber su impulso.", guardianText: "El observatorio conserva una última señal. Nara puede prepararte para resistir o revelar la guardia del enemigo.", bossLead: "La Aguja del Trueno rompe las nubes inmóviles", intro: "Una tormenta cubre las cumbres sin avanzar. Encuentra sus dos campanas y descubre quién retiene el relámpago.", interludeTitle: "La tormenta por fin cae", interludeText: "El trueno libera el cielo y revela una puerta bajo las nubes. Al otro lado, el Umbral parece tener un corazón propio.", interludeBadge: "CAPÍTULO IV · COMPLETADO" },
   5: { index: "ACTO V", name: "EL CORAZÓN DEL UMBRAL", region: "Santuario del Alba", objective: "fragmentos", firstPlace: "Puente de los Ecos", firstCopy: "Reúne las voces de tus aliados.", secondPlace: "Cámara del Alba", secondCopy: "Prepara el último sello.", finalPlace: "Corazón del Umbral", finalCopy: "Enfrenta al eco que custodia la grieta.", clue: "La hoja abraza la llama; la llama alumbra el agua; el agua devuelve la vida a la hoja.", puzzle: ["NATURALEZA", "FUEGO", "AGUA"], puzzleTitle: "Abre el sello del alba", forestTitle: "Tus ecos responden", forestText: "Los espíritus que ayudaste te ofrecen su fuerza. Puedes compartirla o reunirla para el último combate.", guardianText: "El sello final puede protegerte o mostrarte la abertura del corazón del Umbral.", bossLead: "El Corazón del Umbral responde a tus pasos", intro: "Has llegado al origen de la grieta. Reúne las voces de tus aliados y abre el camino a la última decisión.", interludeTitle: "El Umbral encuentra su guardiana", interludeText: "La grieta se cierra sin borrar los caminos que abrió. Nácar, Veyra y los ecos del valle te reconocen como guardiana del Umbral.", interludeBadge: "SAGA COMPLETADA" }
 };
 bosses[3] = { name: "Raigón", epithet: "Corazón del valle", type: "NATURALEZA", emoji: "🐗", hp: 170, attack: 18, defense: 12, skill: "Muro de espinas", skillPower: 30 };
@@ -35,6 +35,7 @@ function loadProgress() {
     const old = JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || JSON.parse(localStorage.getItem("bestiario-umbral-save") || "null");
     if (!old) return defaults;
     const campaign = { ...blankCampaign(), ...(old.campaign || {}) };
+    campaign.chapter = Math.min(5, Math.max(1, Number(campaign.chapter) || 1));
     // Un guardado terminado del capítulo original desbloquea el capítulo II nuevo.
     if (old.campaign?.complete && !Object.prototype.hasOwnProperty.call(old.campaign, "chapter")) {
       campaign.complete = false;
@@ -264,7 +265,7 @@ function renderJourney() {
   $("shrine-place-name").textContent = chapter.secondPlace;
   $("shrine-place-copy").textContent = chapter.secondCopy;
   $("ruins-place-name").textContent = chapter.finalPlace;
-  $("ruins-place-copy").textContent = chapter.finalCopy;
+  $("ruins-place-copy").textContent = ruinsCopy(chapter, boss, count, exploring);
   $("story-choices").hidden = !exploring || choosing;
   $("choice-panel").hidden = !choosing;
   if (choosing) renderChoicePanel();
@@ -282,7 +283,7 @@ function renderJourney() {
   const ruinsOpen = count === 2 && exploring;
   $("ruins-button").disabled = !ruinsOpen;
   $("ruins-button").classList.toggle("locked-location", !ruinsOpen);
-  $("ruins-status").textContent = state.campaign.complete ? "AVENTURA CERRADA" : ruinsOpen ? "CAMINO ABIERTO" : "BLOQUEADO";
+  $("ruins-status").textContent = state.campaign.complete ? "SAGA CERRADA" : ruinsOpen ? "¡DESAFIAR!" : "BLOQUEADO";
 
   const messages = {
     camp: ["La luz del faro se apagó", "Una grieta violeta atraviesa el bosque. Nara, guardiana del faro, te pide recuperar los dos sellos que la mantenían cerrada. Antes de partir, elige el espíritu que viajará a tu lado.", "PRÓLOGO"],
@@ -332,6 +333,14 @@ function freshBoss() {
   return { ...base, level: trainerLevel(), maxHp, hp: maxHp, attack: base.attack + scale * 2, defense: base.defense + scale };
 }
 
+function ruinsCopy(chapter, boss, count, exploring) {
+  if (state.phase === "battle") return `${boss.name} está luchando.`;
+  if (state.phase === "defeat") return `${boss.name} te espera para la revancha.`;
+  if (state.phase === "interlude") return `Derrotaste a ${boss.name}. Continúa la aventura.`;
+  if (state.phase === "victory") return "La saga del Umbral está completa.";
+  return count === 2 && exploring ? `Pulsa aquí para desafiar a ${boss.name}.` : chapter.finalCopy;
+}
+
 function renderFighter(side, fighter) {
   const prefix = side === "player" ? "player" : "enemy";
   $(`${prefix}-name`).textContent = fighter.name;
@@ -357,6 +366,16 @@ function appendLog(message, kind = "") {
   log.prepend(item);
   while (log.children.length > 8) log.lastElementChild.remove();
   $("log-count").textContent = String(log.children.length).padStart(2, "0");
+}
+
+function battleEffect(kind, side, label = "", type = "") {
+  const arena = $("battlefield");
+  const effect = document.createElement("span");
+  effect.className = `battle-effect fx-${kind} fx-${side}${type ? ` fx-${type.toLowerCase()}` : ""}`;
+  effect.setAttribute("aria-hidden", "true");
+  effect.textContent = label;
+  arena.appendChild(effect);
+  window.setTimeout(() => effect.remove(), kind === "damage" ? 850 : 700);
 }
 
 function updateActions() {
@@ -445,9 +464,15 @@ function strike(attacker, defender, side, skill = false) {
   defender.hp = Math.max(0, defender.hp - result.damage);
   renderFighter(side === "player" ? "enemy" : "player", defender);
   const targetArt = $(side === "player" ? "enemy-art" : "player-art");
+  const sourceArt = $(side === "player" ? "player-art" : "enemy-art");
   targetArt.classList.remove("hit-flash", "shake");
   void targetArt.offsetWidth;
   targetArt.classList.add("hit-flash", "shake");
+  sourceArt.classList.remove("attack-lunge", "skill-cast");
+  void sourceArt.offsetWidth;
+  sourceArt.classList.add(skill ? "skill-cast" : "attack-lunge");
+  battleEffect("damage", side === "player" ? "enemy" : "player", `−${result.damage}`, attacker.type);
+  if (result.guarded || result.blessed) battleEffect("shield", "player", "✦", "AGUA");
   const move = skill ? attacker.skill : "ataque básico";
   const note = result.guarded ? " Tu protección amortigua el golpe." : result.blessed ? " El eco desvía parte del golpe." : result.insight ? " Tu conocimiento aumenta el daño." : result.strong ? " ¡Es muy eficaz!" : result.weak ? " No fue muy eficaz…" : "";
   appendLog(`${attacker.name} usa ${move}: ${result.damage} de daño.${note}`, result.guarded || result.blessed || result.strong ? "good" : "damage");
@@ -473,6 +498,10 @@ function usePotion() {
   const heal = Math.min(32, state.player.maxHp - state.player.hp);
   state.player.hp += heal;
   renderFighter("player", state.player);
+  $("player-art").classList.remove("heal-pulse");
+  void $("player-art").offsetWidth;
+  $("player-art").classList.add("heal-pulse");
+  battleEffect("heal", "player", `+${heal}`, "NATURALEZA");
   appendLog(`${state.selected.name} recupera ${heal} PV con una poción.`, "good");
   setToast(`${state.selected.name} recuperó ${heal} PV.`);
   updateActions();
@@ -484,6 +513,10 @@ function useGuard() {
   state.busy = true;
   state.guarding = true;
   state.energy = Math.min(2, state.energy + 1);
+  $("player-art").classList.remove("guard-pulse");
+  void $("player-art").offsetWidth;
+  $("player-art").classList.add("guard-pulse");
+  battleEffect("shield", "player", "⬡", "AGUA");
   appendLog(`${state.selected.name} se protege y carga 1 de energía.`, "good");
   setToast("Preparas la defensa para el próximo golpe.");
   updateActions();
