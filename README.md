@@ -1,6 +1,6 @@
 # Crónicas del Umbral
 
-Una aventura original de rol por turnos que corre en el navegador. Explora dos regiones, forma un vínculo con un espíritu y restaura las señales del Umbral. Hecho con HTML, CSS y JavaScript para aprender creando un juego.
+Una aventura original de rol por turnos que corre en el navegador. Explora cinco regiones, forma un vínculo con un espíritu y decide el destino del Umbral. Hecho con HTML, CSS y JavaScript para aprender creando un juego.
 
 ## Jugar
 
@@ -11,8 +11,9 @@ Una aventura original de rol por turnos que corre en el navegador. Explora dos r
 5. En el Sendero de los Susurros, decide cómo tratar al eco atrapado.
 6. En el Santuario de la Marea, resuelve **agua → hoja → llama** y elige tu recompensa.
 7. Entra en las Ruinas del Umbral y ayuda a Nácar a recordar su antiguo pacto.
-8. Continúa al capítulo II: explora la Cantera de Cristal y la Torre del Viento.
-9. Resuelve **llama → agua → hoja** y enfrenta a Veyra en la Cámara del Eclipse.
+8. Continúa por cinco capítulos: la Cantera de Cristal, el Valle de las Raíces, las Cumbres del Relámpago y el Santuario del Alba.
+9. En cada región, explora dos lugares, resuelve el acertijo elemental y enfrenta a su guardián.
+10. En el capítulo V, decide el destino del Umbral y completa la saga.
 
 No necesita instalar dependencias ni iniciar un servidor.
 
@@ -23,7 +24,8 @@ No necesita instalar dependencias ni iniciar un servidor.
 - Explorar lugares completa objetivos y revela el camino al jefe.
 - Tus decisiones cambian la pelea: liberar al eco protege del primer golpe; absorber su luz carga energía; estudiar el santuario potencia golpes eficaces o puedes llevar una poción extra.
 - El acertijo del santuario enseña el ciclo de los tipos: el agua nutre la hoja y la hoja despierta la llama.
-- El capítulo II añade una segunda región, un nuevo acertijo y otro guardián.
+- La saga contiene cinco capítulos, cada uno con una región, acertijo elemental, decisiones y guardián propios.
+- Cada victoria desbloquea el siguiente capítulo y conserva la experiencia, el nivel y el espíritu elegido.
 - Brasa, Musgo y Nube son espíritus aliados originales con estadísticas y habilidades distintas.
 - En combate, elige entre atacar, usar una habilidad, gastar una poción o protegerte. Cada guardián anuncia cuándo prepara su golpe especial para que puedas responder.
 - Fuego vence a Naturaleza; Naturaleza vence a Agua; Agua vence a Fuego.
