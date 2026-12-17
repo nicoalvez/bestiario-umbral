@@ -15,6 +15,14 @@ Una aventura original de rol por turnos que corre en el navegador. Explora cinco
 9. En cada región, explora dos lugares, resuelve el acertijo elemental y enfrenta a su guardián.
 10. En el capítulo V, decide el destino del Umbral y completa la saga.
 
+### Secuencias de los acertijos
+
+- I: **agua → hoja → llama**
+- II: **llama → agua → hoja**
+- III: **hoja → agua → llama**
+- IV: **agua → hoja → llama**
+- V: **hoja → llama → agua**
+
 No necesita instalar dependencias ni iniciar un servidor.
 
 > Si ves la página sin diseño, abriste el HTML sin sus archivos auxiliares. No abras la vista `blob` de GitHub: descarga y extrae el repositorio completo antes de abrir `index.html`.
@@ -28,6 +36,7 @@ No necesita instalar dependencias ni iniciar un servidor.
 - Cada victoria desbloquea el siguiente capítulo y conserva la experiencia, el nivel y el espíritu elegido.
 - Brasa, Musgo y Nube son espíritus aliados originales con estadísticas y habilidades distintas.
 - En combate, elige entre atacar, usar una habilidad, gastar una poción o protegerte. Cada guardián anuncia cuándo prepara su golpe especial para que puedas responder.
+- Los turnos muestran animaciones de impacto, daño flotante, brillo elemental, curación y escudo; respeta la preferencia de movimiento reducido del dispositivo.
 - Fuego vence a Naturaleza; Naturaleza vence a Agua; Agua vence a Fuego.
 - Ganas experiencia y subes de nivel. Las victorias y el avance del capítulo se guardan en el navegador.
 
